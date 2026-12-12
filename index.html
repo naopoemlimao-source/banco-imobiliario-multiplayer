@@ -383,6 +383,120 @@
     @keyframes tokenHop{0%{transform:translateY(-13px) scale(.8)}55%{transform:translateY(2px) scale(1.06,.92)}100%{transform:none}}
     @keyframes diceRoll{0%{transform:translateY(-16px) rotate(-26deg) scale(.8)}45%{transform:translateY(4px) rotate(14deg) scale(1.08)}72%{transform:translateY(-4px) rotate(-6deg)}100%{transform:rotate(-5deg)}}
     @keyframes pendingGlow{50%{box-shadow:inset 0 0 0 4.5px #ffd83d,0 0 22px rgba(255,216,61,.95);filter:brightness(1.14) saturate(1.2)}}
+
+    /* ===== PALCO CENTRAL ANIMADO =====
+       A parte aberta do tabuleiro vira uma carta/cena de pé: vez do
+       jogador, foto grande da rua e especiais com arte própria. */
+    .stage{position:absolute;z-index:14;inset:3.6%;overflow:hidden;isolation:isolate;color:#fff8e2;
+      border:2px solid #f4d67c;border-radius:14px;background:#073d2b;
+      box-shadow:0 24px 34px rgba(0,0,0,.68),0 0 0 3px rgba(43,28,8,.72),inset 0 0 0 2px rgba(255,246,210,.5);
+      transform:translateZ(38px) rotateX(-13deg);transform-origin:50% 94%}
+    .stage-new{animation:stageIn .72s cubic-bezier(.18,1.28,.32,1) both}
+    .stage-scene{position:absolute;inset:0;overflow:hidden}
+    .stage-scene::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+      background:radial-gradient(ellipse at 50% 34%,transparent 46%,rgba(0,0,0,.34)),linear-gradient(180deg,rgba(255,236,190,.14),transparent 34%)}
+    .stage-photo{position:absolute;inset:-5%;background-size:cover;background-position:center;
+      filter:saturate(1.22) contrast(1.07) brightness(1.04);transform:scale(1.04)}
+    .stage-new .stage-photo{animation:stagePhotoZoom 5.6s ease-out both}
+    .stage-band{position:absolute;z-index:4;left:0;right:0;top:0;height:10px;background:var(--group,#d4aa3c);
+      box-shadow:inset 0 2px 2px rgba(255,255,255,.65),inset 0 -4px 5px rgba(0,0,0,.32),0 4px 9px rgba(0,0,0,.4)}
+    .stage-caption{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:30% 7% 6.5%;
+      background:linear-gradient(180deg,transparent,rgba(8,18,13,.58) 38%,rgba(4,13,9,.94) 76%)}
+    .stage-kicker{display:flex;align-items:center;gap:6px;font-size:clamp(.5rem,2.25vw,.72rem);font-weight:950;
+      letter-spacing:.13em;text-transform:uppercase;color:#ffe49a;text-shadow:0 2px 5px rgba(0,0,0,.9);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .stage-kicker::before{content:"";flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--player,#fff);
+      border:1.5px solid #fff;box-shadow:0 0 10px var(--player,#fff)}
+    .stage-title{display:block;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.22rem,6.4vw,2.55rem);
+      line-height:.96;letter-spacing:-.025em;margin:2px 0 6px;color:#fff6dc;
+      text-shadow:0 2px 0 rgba(90,60,5,.75),0 6px 16px rgba(0,0,0,.9);overflow-wrap:anywhere}
+    .stage-effect{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:clamp(.58rem,2.65vw,.86rem);
+      font-weight:900;line-height:1.15;text-shadow:0 2px 5px rgba(0,0,0,.9)}
+    .stage-amount{flex:0 0 auto;padding:3px 8px;border-radius:999px;color:#4a3200;border:1.5px solid #fff0ae;
+      background:radial-gradient(circle at 35% 25%,#fff3b5,#eec34d 58%,#a97608);
+      box-shadow:0 5px 10px rgba(0,0,0,.5),inset 0 0 0 2px rgba(124,86,3,.28);font-family:Georgia,serif;text-shadow:none}
+    .stage-close{position:absolute;z-index:8;top:7px;right:7px;width:29px;height:29px;padding:0;border-radius:50%;
+      display:grid;place-items:center;color:#fff;background:rgba(5,15,10,.68);border:1.5px solid rgba(255,240,190,.9);
+      box-shadow:0 5px 12px rgba(0,0,0,.55);font-size:1rem;line-height:1;backdrop-filter:blur(3px)}
+    .stage-pawn{position:absolute;z-index:6;right:5%;bottom:36%;pointer-events:none;
+      filter:drop-shadow(0 10px 8px rgba(0,0,0,.55))}
+    #board .stage .token{display:block;position:relative;width:clamp(28px,8.5vw,50px);height:clamp(38px,11.5vw,68px);animation:stagePawn 1.15s ease-in-out infinite}
+    .stage-new .stage-caption{animation:stageCaption .62s .12s cubic-bezier(.2,1.2,.35,1) both}
+
+    /* vez: peão gigante no pódio, na cor de quem joga */
+    .stage-turn .stage-scene{background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--player) 72%,white) 0,transparent 42%),#073d2b}
+    .stage-turn .stage-photo{opacity:.72;filter:saturate(1.15) brightness(.72)}
+    .stage-rays{position:absolute;inset:-38%;opacity:.5;pointer-events:none;
+      background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,231,160,.34) 0 8deg,transparent 8deg 18deg);
+      -webkit-mask-image:radial-gradient(circle,#000 0 42%,transparent 68%);mask-image:radial-gradient(circle,#000 0 42%,transparent 68%);
+      animation:stageRays 18s linear infinite}
+    .stage-turn .stage-pawn,.stage-winner .stage-pawn{left:50%;right:auto;bottom:47%;transform:translateX(-50%)}
+    #board .stage-turn .token,#board .stage-winner .token{width:clamp(42px,12.5vw,74px);height:clamp(57px,17vw,100px)}
+    .stage-podium{position:absolute;z-index:3;left:50%;bottom:42%;width:52%;height:13%;transform:translateX(-50%);
+      border-radius:50%;border:2px solid #f4d67c;
+      background:radial-gradient(ellipse at 50% 32%,#fff0ae,#d4aa3c 42%,#765306 78%,#3d2a03);
+      box-shadow:0 14px 20px rgba(0,0,0,.65),inset 0 3px 5px rgba(255,255,255,.8),0 0 28px color-mix(in srgb,var(--player) 75%,transparent)}
+    .stage-turn .stage-caption,.stage-winner .stage-caption{text-align:center;padding-top:18%}
+    .stage-turn .stage-kicker,.stage-winner .stage-kicker{justify-content:center}
+    .stage-turn .stage-effect,.stage-winner .stage-effect{justify-content:center}
+
+    /* especiais desenhadas com CSS/emoji grande, sem imagens externas */
+    .stage-art{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:24%}
+    .stage-big-icon{position:relative;z-index:3;font-size:clamp(4.2rem,19vw,8rem);line-height:1;
+      filter:drop-shadow(0 16px 14px rgba(0,0,0,.55))}
+    .stage-new .stage-big-icon{animation:stageIconIn .8s cubic-bezier(.18,1.45,.32,1) both}
+    .stage-luck .stage-scene{background:radial-gradient(circle at 50% 36%,#d9ffd0,transparent 46%),linear-gradient(160deg,#1db06e,#04402c 76%)}
+    .stage-tax .stage-scene{background:radial-gradient(circle at 50% 30%,rgba(255,240,190,.8),transparent 48%),linear-gradient(155deg,#77613a,#2c2110 76%)}
+    .stage-receipt{position:relative;z-index:3;width:43%;height:61%;padding:8% 6%;color:#4a3a1c;transform:rotate(-4deg);
+      background:repeating-linear-gradient(0deg,transparent 0 13px,rgba(90,70,40,.22) 13px 14px),linear-gradient(180deg,#fffaf0,#e4d2a4);
+      box-shadow:12px 18px 24px rgba(0,0,0,.55);clip-path:polygon(0 0,100% 0,100% 94%,92% 100%,84% 94%,76% 100%,68% 94%,60% 100%,52% 94%,44% 100%,36% 94%,28% 100%,20% 94%,12% 100%,5% 94%,0 100%)}
+    .stage-receipt b{display:block;text-align:center;font-family:Georgia,serif;font-size:clamp(.72rem,3.4vw,1.1rem);letter-spacing:.12em}
+    .stage-receipt span{display:grid;place-items:center;margin:16% auto 0;width:58%;aspect-ratio:1;border:3px solid #b42318;border-radius:50%;
+      color:#b42318;font-weight:950;font-size:clamp(.62rem,3vw,1rem);transform:rotate(-13deg);background:rgba(255,244,220,.55)}
+    .stage-new .stage-receipt{animation:stageReceipt .75s cubic-bezier(.2,1.3,.35,1) both}
+    .stage-dividends .stage-scene{background:radial-gradient(circle at 50% 32%,#fff3ae,transparent 48%),linear-gradient(160deg,#c99a16,#4d3503 78%)}
+    .stage-coin{position:absolute;z-index:3;display:grid;place-items:center;border-radius:50%;color:#5b3d00;
+      font-family:Georgia,serif;font-weight:950;border:2px solid #fff0ae;
+      background:radial-gradient(circle at 34% 27%,#fff6bd,#eec34d 52%,#a97608 84%);
+      box-shadow:0 10px 16px rgba(0,0,0,.5),inset 0 0 0 3px rgba(124,86,3,.3)}
+    .stage-new .stage-coin{animation:stageCoinFall 1s cubic-bezier(.2,1.25,.35,1) both}
+    .stage-start .stage-scene{background:linear-gradient(180deg,rgba(4,64,44,.25),rgba(4,64,44,.72)),conic-gradient(#171717 25%,#fff8e2 0 50%,#171717 0 75%,#fff8e2 0) 0 0/34px 34px}
+    .stage-free .stage-scene{background:radial-gradient(circle at 79% 15%,#fff3a6 0 9%,rgba(255,224,120,.75) 10% 15%,transparent 28%),linear-gradient(180deg,#62c8ec 0 52%,#1283aa 53% 72%,#e8cf8d 73%)}
+    .stage-prison .stage-scene{background:linear-gradient(180deg,#5d6a78,#202832 78%)}
+    .stage-bars{position:absolute;z-index:4;inset:0;pointer-events:none;
+      background:repeating-linear-gradient(90deg,transparent 0 38px,#151a20 38px 41px,#aeb9c6 41px 43px,#29313b 43px 46px,transparent 46px 82px);opacity:.88;
+      box-shadow:inset 0 12px 0 #29313b,inset 0 -10px 0 #1b222c}
+    .stage-new .stage-bars{animation:stageBars .55s .35s cubic-bezier(.2,1.15,.4,1) both}
+
+    /* polícia: viatura grande em SVG próprio, sirenes e grades */
+    .stage-police .stage-scene{background:linear-gradient(180deg,#101d3d 0 58%,#1d2738 59% 76%,#11151d 77%)}
+    .police-svg{position:absolute;z-index:3;left:-1%;top:-1%;width:102%;height:79%;overflow:visible}
+    .police-car{transform-box:fill-box;transform-origin:50% 82%}
+    .stage-new .police-car{animation:policeIn .95s cubic-bezier(.16,1.12,.3,1) both}
+    .siren-glow-red{animation:sirenRed .44s steps(1,end) infinite}
+    .siren-glow-blue{animation:sirenBlue .44s steps(1,end) infinite}
+    .stage-police .stage-caption{padding-top:11%;background:linear-gradient(180deg,transparent,rgba(5,9,20,.72) 36%,rgba(3,6,15,.97) 72%)}
+    .stage-police .stage-pawn{right:3%;bottom:38%;transform:scale(.78)}
+
+    @keyframes stageIn{
+      0%{opacity:0;transform:translateZ(6px) rotateX(20deg) translateY(20%) scale(.76)}
+      62%{opacity:1;transform:translateZ(58px) rotateX(-17deg) translateY(-2%) scale(1.035)}
+      100%{opacity:1;transform:translateZ(38px) rotateX(-13deg) translateY(0) scale(1)}}
+    @keyframes stagePhotoZoom{from{transform:scale(1.2) translateY(2.5%)}to{transform:scale(1.04) translateY(0)}}
+    @keyframes stageCaption{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @keyframes stagePawn{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    @keyframes stageRays{to{transform:rotate(360deg)}}
+    @keyframes stageIconIn{0%{opacity:0;transform:translateY(-34px) rotate(-14deg) scale(.55)}65%{opacity:1;transform:translateY(5px) rotate(5deg) scale(1.12)}100%{transform:none}}
+    @keyframes stageReceipt{0%{opacity:0;transform:translateY(-55px) rotate(9deg) scale(.8)}100%{opacity:1;transform:rotate(-4deg)}}
+    @keyframes stageCoinFall{0%{opacity:0;transform:translateY(-90px) rotateY(180deg) scale(.7)}68%{opacity:1;transform:translateY(7px) rotateY(0) scale(1.08)}100%{transform:none}}
+    @keyframes stageBars{from{transform:translateY(-104%)}to{transform:none}}
+    @keyframes policeIn{
+      0%{opacity:0;transform:translateX(72%) translateY(4%) rotate(2deg) scale(.92)}
+      58%{opacity:1;transform:translateX(-3%) translateY(0) rotate(-1deg) scale(1.025)}
+      76%{transform:translateX(1.5%) translateY(1.5%) scale(.995)}
+      100%{opacity:1;transform:none}}
+    @keyframes sirenRed{0%,49%{opacity:.95}50%,100%{opacity:.08}}
+    @keyframes sirenBlue{0%,49%{opacity:.08}50%,100%{opacity:.95}}
     @media(max-width:370px){
       main{padding-left:3px;padding-right:3px}h1{font-size:1.02rem;white-space:nowrap}h1 small{letter-spacing:.18em}#status{font-size:.62rem}.topbar .coin{width:30px;height:30px}#boardWrap{padding:5px;border-radius:15px}
       .space-name{font-size:.4rem}.space-price{font-size:.38rem}
@@ -854,6 +968,247 @@ function boardPosition(i){
   if(i<=18) return [7,19-i];
   return [25-i,1];
 }
+
+/* Palco central derivado só do estado compartilhado que já existe
+   (vez, dados, posição, propriedades e histórico). Assim todos os
+   celulares veem a mesma cena, sem campo novo no Firebase e sem
+   mudar regras, transações ou a lógica pura. */
+let stageSeen={signature:"",ready:false,dismissed:false,animated:false,timers:[]};
+function stageAmountFrom(log){
+  const found=String(log||"").match(/R\$ \d+(?:\.\d{3})*/);
+  return found ? found[0] : "";
+}
+function deriveStageEvent(){
+  if(!game) return null;
+  if(game.status==="finished"){
+    const winner=playerByUid(game,game.winnerUid) || game.players.find(p=>!p.bankrupt);
+    if(!winner) return null;
+    return {kind:"winner",signature:`winner:${winner.uid}`,player:winner,persistent:true,
+      kicker:"🏆 Fim da partida",title:winner.name,amount:"Venceu!",detail:"Último jogador de pé no tabuleiro"};
+  }
+  if(game.status!=="playing") return null;
+  const player=currentPlayer(game);
+  if(!player) return null;
+  if(game.phase==="roll" || !game.dice?.length){
+    return {kind:"turn",signature:`turn:${player.uid}`,player,persistent:true,
+      kicker:"🎲 É a vez de",title:player.name,
+      amount:money(player.money),
+      detail:player.uid===uid ? "Sua vez — jogue os dados!" : `Em ${BOARD[player.pos].name} • aguardando a jogada`};
+  }
+
+  const dice=game.dice;
+  const prefix=`${player.name} tirou ${dice[0]} + ${dice[1]} e foi para `;
+  const rollIndex=(game.log||[]).findIndex(message=>message.startsWith(prefix));
+  const segment=rollIndex>0 ? game.log.slice(0,rollIndex) : [];
+  let index=player.pos;
+  if(rollIndex>=0){
+    const landed=game.log[rollIndex].slice(prefix.length).replace(/\.$/,"");
+    // Sorte e Imposto se repetem: a posição atual desempata; só a
+    // polícia muda a posição depois da queda, e aí vale o histórico.
+    const found=BOARD[player.pos].name===landed ? player.pos : BOARD.findIndex(space=>space.name===landed);
+    if(found>=0) index=found;
+  }
+  const space=BOARD[index];
+  const passedStart=rollIndex>=0 && String(game.log[rollIndex+1]||"").startsWith(`${player.name} passou pelo Início`);
+  const bonus=passedStart && space.type!=="start" ? ` • +${money(PASS_START)} do Início` : "";
+  const base={player,index,dice,kicker:`🎲 ${dice[0]} + ${dice[1]} • ${player.name} caiu em`,title:space.name};
+
+  // Construção feita depois da jogada também ganha a cena da rua.
+  const built=segment[0] && segment[0].startsWith(`${player.name} construiu `) ? segment[0] : "";
+  if(built){
+    const builtIndex=BOARD.findIndex(item=>item.type==="property" && built.endsWith(` em ${item.name}.`));
+    if(builtIndex>=0){
+      const houses=prop(game,builtIndex).houses;
+      return {...base,kind:"property",index:builtIndex,title:BOARD[builtIndex].name,immediate:true,
+        signature:`build:${player.uid}:${built}:${houses}`,kicker:"🏗️ Nova construção",
+        amount:houses===5 ? "Hotel" : `${houses} casa${houses===1?"":"s"}`,
+        detail:`${player.name} aumentou o aluguel para ${money(rentFor(game,builtIndex))}`};
+    }
+  }
+
+  if(space.type==="property"){
+    const state=prop(game,index), owner=state.ownerUid ? playerByUid(game,state.ownerUid) : null;
+    const bought=segment.some(message=>message.startsWith(`${player.name} comprou ${space.name} por `));
+    const declined=segment.some(message=>message===`${player.name} não comprou ${space.name}.`);
+    const rentLog=segment.find(message=>message.includes(`(aluguel de ${space.name} para `));
+    if(bought) return {...base,kind:"property",immediate:true,signature:`bought:${player.uid}:${index}:${dice.join("-")}`,
+      kicker:"🔑 Nova propriedade",amount:money(space.price),detail:`${player.name} comprou a rua!${bonus}`};
+    if(rentLog) return {...base,kind:"property",signature:`rent:${player.uid}:${index}:${dice.join("-")}:${rentLog}`,
+      amount:`-${stageAmountFrom(rentLog) || money(rentFor(game,index))}`,
+      detail:`Aluguel para ${owner?.name || "o dono"}${state.houses===5?" • hotel":state.houses?` • ${state.houses} casa(s)`:""}${bonus}`};
+    return {...base,kind:"property",signature:`land:${player.uid}:${index}:${dice.join("-")}:${declined?"no":game.pendingBuy===index?"buy":"see"}`,
+      amount:money(space.price),
+      detail:(game.pendingBuy===index ? (player.uid===uid ? "Livre — quer comprar?" : "Livre • aguardando a decisão")
+        : declined ? "Não comprou desta vez"
+        : state.mortgaged ? "Hipotecada • sem aluguel"
+        : owner?.uid===player.uid ? "Rua do próprio jogador"
+        : owner ? `Dono: ${owner.name}` : "Livre, mas sem dinheiro para comprar")+bonus};
+  }
+  if(space.type==="goPrison") return {...base,kind:"police",signature:`police:${player.uid}:${dice.join("-")}`,
+    kicker:"🚓 A polícia chegou",title:"Vá para a Prisão!",amount:`-${money(PRISON_FEE)}`,
+    detail:`${player.name} foi levado para a prisão${bonus}`};
+  if(space.type==="luck"){
+    const luckLog=segment.find(message=>message.includes("Sorte")) || "";
+    const paid=luckLog.includes(" pagou ");
+    return {...base,kind:"luck",signature:`luck:${player.uid}:${index}:${dice.join("-")}:${luckLog}`,icon:"🍀",
+      kicker:`🎲 ${dice[0]} + ${dice[1]} • Sorte de ${player.name}`,
+      amount:`${paid?"-":"+"}${stageAmountFrom(luckLog) || money(0)}`,
+      detail:(paid ? "Revés na carta de Sorte" : "A carta de Sorte pagou!")+bonus};
+  }
+  const specials={
+    tax:{kind:"tax",amount:`-${money(TAX)}`,detail:"Imposto pago ao banco"},
+    dividends:{kind:"dividends",amount:`+${money(DIVIDENDS)}`,detail:"Dividendos caindo na conta"},
+    start:{kind:"start",icon:"🏁",amount:`+${money(PASS_START)}`,detail:"Passou pelo Início"},
+    free:{kind:"free",icon:"🌴",amount:"Descanso",detail:"Parada livre, sem custo"},
+    prison:{kind:"prison",icon:"🔒",amount:"Só visita",detail:"Passou para visitar a prisão"}
+  };
+  const special=specials[space.type] || {kind:"free",icon:space.icon||"★",amount:"",detail:""};
+  return {...base,...special,signature:`land:${player.uid}:${index}:${dice.join("-")}:${segment[0]||""}`,
+    detail:special.detail+bonus};
+}
+function activeStageEvent(){
+  const event=deriveStageEvent();
+  if(!event){
+    stageSeen.timers.forEach(clearTimeout);
+    stageSeen={signature:"",ready:false,dismissed:false,animated:false,timers:[]};
+    return null;
+  }
+  if(event.signature!==stageSeen.signature){
+    stageSeen.timers.forEach(clearTimeout);
+    // A jogada primeiro mostra os dados rolando no centro clássico;
+    // só então a cena grande entra. Ela sai sozinha e também no ×.
+    const delay=event.persistent || event.immediate ? 0 : 680;
+    stageSeen={signature:event.signature,ready:delay===0,dismissed:false,animated:false,timers:[]};
+    if(delay) stageSeen.timers.push(setTimeout(()=>{
+      if(stageSeen.signature===event.signature){ stageSeen.ready=true; render(); }
+    },delay));
+    if(!event.persistent) stageSeen.timers.push(setTimeout(()=>{
+      if(stageSeen.signature===event.signature){ stageSeen.dismissed=true; render(); }
+    },delay+5600));
+  }
+  if(stageSeen.dismissed || !stageSeen.ready) return null;
+  event.isNew=!stageSeen.animated;
+  stageSeen.animated=true;
+  return event;
+}
+function svgEl(tag,attrs={},text=""){
+  const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,String(value)));
+  if(text) node.textContent=text;
+  return node;
+}
+function policeSvg(){
+  const svg=svgEl("svg",{class:"police-svg",viewBox:"0 0 380 232",role:"img","aria-label":"Viatura de polícia grande com sirenes"});
+  const defs=svgEl("defs");
+  const gradient=(id,stops)=>{
+    const g=svgEl("linearGradient",{id,x1:"0",y1:"0",x2:"0",y2:"1"});
+    stops.forEach(([offset,color])=>g.append(svgEl("stop",{offset,"stop-color":color})));
+    defs.append(g);
+  };
+  gradient("policeBody",[[0,"#ffffff"],[.42,"#dfe7ef"],[.72,"#aebbc9"],[1,"#778696"]]);
+  gradient("policeGlass",[[0,"#b9e4ff"],[.38,"#39749b"],[1,"#102b45"]]);
+  gradient("policeRoad",[[0,"#303845"],[1,"#11161f"]]);
+  svg.append(defs);
+  svg.append(svgEl("circle",{cx:330,cy:34,r:20,fill:"#fff0b5",opacity:.95}));
+  svg.append(svgEl("circle",{cx:321,cy:29,r:18,fill:"#101d3d",opacity:.88}));
+  // cidade ao fundo, desenhada aqui mesmo
+  [[0,62,48,122],[42,38,58,146],[96,72,42,112],[252,48,52,136],[300,76,38,108],[334,42,48,142]].forEach(([x,y,w,h],n)=>{
+    svg.append(svgEl("rect",{x,y,width:w,height:h,fill:n%2?"#17263f":"#1d2f4c"}));
+    for(let row=0;row<5;row++) for(let col=0;col<3;col++)
+      if((row+col+n)%3!==0) svg.append(svgEl("rect",{x:x+8+col*14,y:y+12+row*22,width:7,height:10,fill:"#ffd977",opacity:.82}));
+  });
+  svg.append(svgEl("rect",{x:-10,y:181,width:400,height:54,fill:"url(#policeRoad)"}));
+  for(let x=4;x<380;x+=48) svg.append(svgEl("rect",{x,y:207,width:28,height:5,rx:2,fill:"#f4d67c",opacity:.9}));
+
+  const car=svgEl("g",{class:"police-car"});
+  car.append(svgEl("ellipse",{cx:196,cy:198,rx:174,ry:15,fill:"#000",opacity:.58}));
+  car.append(svgEl("ellipse",{class:"siren-glow-red",cx:178,cy:48,rx:50,ry:23,fill:"#ff2d2d",opacity:.55}));
+  car.append(svgEl("ellipse",{class:"siren-glow-blue",cx:226,cy:48,rx:50,ry:23,fill:"#2477ff",opacity:.55}));
+  car.append(svgEl("path",{d:"M24 166 C19 141 28 124 53 118 L92 110 L122 76 C131 66 143 59 160 58 L238 58 C255 58 267 65 280 78 L307 104 L340 112 C359 117 367 129 365 149 L362 166 Z",
+    fill:"url(#policeBody)",stroke:"#26313f","stroke-width":3,"stroke-linejoin":"round"}));
+  car.append(svgEl("path",{d:"M112 107 L128 82 L143 69 L181 68 L181 106 Z",fill:"url(#policeGlass)",stroke:"#1b2735","stroke-width":3}));
+  car.append(svgEl("path",{d:"M191 68 L234 68 L234 106 L191 106 Z",fill:"url(#policeGlass)",stroke:"#1b2735","stroke-width":3}));
+  car.append(svgEl("path",{d:"M244 69 L262 72 L294 105 L244 106 Z",fill:"url(#policeGlass)",stroke:"#1b2735","stroke-width":3}));
+  car.append(svgEl("path",{d:"M22 130 L366 123 L364 150 L22 154 Z",fill:"#122c57"}));
+  car.append(svgEl("path",{d:"M22 124 L366 117 L366 123 L22 130 Z",fill:"#f4c81e"}));
+  car.append(svgEl("text",{x:202,y:145,"text-anchor":"middle",fill:"#ffffff","font-family":"system-ui,sans-serif","font-size":20,"font-weight":950,"letter-spacing":3},"POLÍCIA"));
+  car.append(svgEl("circle",{cx:105,cy:137,r:15,fill:"#f4c81e",stroke:"#fff0ae","stroke-width":2}));
+  car.append(svgEl("text",{x:105,y:144,"text-anchor":"middle",fill:"#122c57","font-size":19,"font-weight":950},"★"));
+  [186,239].forEach(x=>car.append(svgEl("path",{d:`M${x} 68 L${x} 166`,stroke:"#5d6a78","stroke-width":2,opacity:.75})));
+  [164,218].forEach(x=>car.append(svgEl("rect",{x,y:112,width:17,height:5,rx:2.5,fill:"#354354"})));
+  car.append(svgEl("path",{d:"M338 118 L362 126 L360 139 L334 136 Z",fill:"#fff0a0",stroke:"#c99a16","stroke-width":2}));
+  car.append(svgEl("path",{d:"M25 121 L42 118 L41 136 L23 138 Z",fill:"#d91f26",stroke:"#6d090d","stroke-width":2}));
+  car.append(svgEl("rect",{x:18,y:156,width:350,height:12,rx:6,fill:"#26313f"}));
+  // sirene
+  car.append(svgEl("rect",{x:160,y:50,width:84,height:10,rx:4,fill:"#1b222c"}));
+  car.append(svgEl("path",{d:"M164 52 L164 39 Q164 31 176 31 L200 31 L200 52 Z",fill:"#e51f26",stroke:"#ffb3ab","stroke-width":2}));
+  car.append(svgEl("path",{d:"M204 52 L204 31 L228 31 Q240 31 240 39 L240 52 Z",fill:"#1769e8",stroke:"#b9dcff","stroke-width":2}));
+  [92,302].forEach(cx=>{
+    car.append(svgEl("circle",{cx,cy:166,r:36,fill:"#151a20"}));
+    car.append(svgEl("circle",{cx,cy:168,r:30,fill:"#080a0d",stroke:"#39434f","stroke-width":4}));
+    car.append(svgEl("circle",{cx,cy:168,r:17,fill:"#c7d1dc",stroke:"#687687","stroke-width":3}));
+    for(let n=0;n<5;n++){
+      const a=n*Math.PI*2/5;
+      car.append(svgEl("circle",{cx:cx+Math.cos(a)*9,cy:168+Math.sin(a)*9,r:3.2,fill:"#354354"}));
+    }
+    car.append(svgEl("circle",{cx,cy:168,r:5,fill:"#26313f"}));
+  });
+  svg.append(car);
+  return svg;
+}
+function stageEl(event){
+  const stage=el("section",`stage stage-${event.kind}`+(event.isNew?" stage-new":""));
+  stage.style.setProperty("--player",event.player.color);
+  if(event.index!==undefined && BOARD[event.index].color) stage.style.setProperty("--group",BOARD[event.index].color);
+  stage.setAttribute("role","status");
+  stage.setAttribute("aria-label",`${event.kicker} ${event.title}. ${event.detail}`);
+  const scene=el("div","stage-scene");
+  if(event.kind==="property" || event.kind==="turn" || event.kind==="winner"){
+    const photo=el("div","stage-photo");
+    const source=event.kind==="property" ? PHOTOS[BOARD[event.index].name] : PHOTOS.__centro;
+    if(source) photo.style.backgroundImage=`url("${source}")`;
+    scene.append(photo);
+    if(event.kind!=="property") scene.append(el("div","stage-rays"),el("div","stage-podium"));
+    else stage.append(el("div","stage-band"));
+  } else if(event.kind==="police"){
+    scene.append(policeSvg(),el("div","stage-bars"));
+  } else {
+    if(event.kind==="luck" || event.kind==="dividends") scene.append(el("div","stage-rays"));
+    const art=el("div","stage-art");
+    if(event.kind==="tax"){
+      const receipt=el("div","stage-receipt");
+      receipt.append(el("b","","IMPOSTO"),el("span","","PAGO"));
+      art.append(receipt);
+    } else if(event.kind==="dividends"){
+      [[18,16,54,"R$"],[39,7,72,"R$ 100"],[68,15,58,"R$"],[27,42,46,"R$"],[62,43,50,"R$"]].forEach(([left,top,size,label],n)=>{
+        const coin=el("span","stage-coin",label);
+        coin.style.cssText=`left:${left}%;top:${top}%;width:${size}px;height:${size}px;font-size:${size>60?13:15}px;animation-delay:${n*90}ms`;
+        scene.append(coin);
+      });
+      art.append(el("span","stage-big-icon","💰"));
+    } else art.append(el("span","stage-big-icon",event.icon||"★"));
+    scene.append(art);
+    if(event.kind==="prison") scene.append(el("div","stage-bars"));
+  }
+  stage.append(scene);
+  const pawn=el("div","stage-pawn"); pawn.append(pawnEl(event.player)); stage.append(pawn);
+  const caption=el("div","stage-caption");
+  const effect=el("div","stage-effect");
+  if(event.amount) effect.append(el("span","stage-amount",event.amount));
+  effect.append(el("span","",event.detail));
+  caption.append(el("div","stage-kicker",event.kicker),el("strong","stage-title",event.title),effect);
+  stage.append(caption);
+  if(!event.persistent){
+    const close=el("button","stage-close","×"); close.type="button";
+    close.setAttribute("aria-label","Fechar animação");
+    close.addEventListener("click",e=>{
+      e.stopPropagation();
+      stageSeen.timers.forEach(clearTimeout); stageSeen.dismissed=true; render();
+    });
+    stage.append(close);
+  }
+  return stage;
+}
 function renderBoard(){
   const board=$("board"); board.replaceChildren();
   BOARD.forEach((space,i)=>{
@@ -889,6 +1244,11 @@ function renderBoard(){
   });
 
   const center=el("div","center"); if(PHOTOS.__centro) center.style.backgroundImage=`url("${PHOTOS.__centro}")`;
+  const stage=activeStageEvent();
+  if(stage){
+    if(game?.dice?.length) lastDiceSignature=`${game.current}:${game.dice.join("-")}:${game.log?.[0]||""}`;
+    center.append(stageEl(stage)); board.append(center); return;
+  }
   const banner=el("div","title-banner");
   banner.append(el("div","center-eyebrow","✦ Brasil ✦"), el("strong","","Banco Imobiliário"), el("div","ribbon"));
   center.append(banner);
