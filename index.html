@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Banco Imobiliário Multiplayer</title>
+  <style>
+    :root{
+      color-scheme:light dark;
+      --bg:#2a1c10; --surface:#fff8e9; --surface2:#f3e6c8; --text:#241a0e;
+      --muted:#6f6046; --border:#cdb27c; --accent:#076b4a; --accent2:#0d9a68; --accent-text:#fff;
+      --gold:#c69312; --gold2:#f4d67c; --danger:#b42318; --warning:#fff0c2;
+      --shadow:0 16px 38px rgba(0,0,0,.35); --ivory:#fff6dc; --ink:#211708;
+    }
+    @media (prefers-color-scheme:dark){
+      :root{--bg:#140d07;--surface:#251a10;--surface2:#332416;--text:#f6ead0;--muted:#c9b48d;
+        --border:#5d4726;--accent:#15b57d;--accent2:#0d8a5f;--gold:#e0ae2e;--gold2:#f7dd8e;
+        --danger:#ff9a8a;--warning:#3d3217;--shadow:0 18px 44px rgba(0,0,0,.55)}
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;
+      background:
+        radial-gradient(ellipse at 50% -8%,rgba(255,205,110,.34),transparent 55%),
+        repeating-linear-gradient(93deg,rgba(0,0,0,.16) 0 2px,transparent 2px 46px,rgba(255,220,170,.05) 46px 48px,transparent 48px 92px),
+        repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px),
+        linear-gradient(165deg,#5a3a1e,var(--bg) 46%,#1c1108)}
+    main{width:min(100%,720px);margin:auto;padding:8px 6px 42px}
+    .topbar{display:flex;align-items:center;gap:10px;padding:2px 6px 8px;color:#f7e7c3}
+    .topbar .coin{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;font-weight:900;color:#5b3d00;
+      background:radial-gradient(circle at 35% 30%,#fff0ae,#eec34d 45%,#a97608 82%,#7c5603);border:2px solid #f7dd8e;box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 0 0 3px rgba(124,86,3,.35)}
+    h1{font-family:Georgia,"Times New Roman",serif;font-size:1.28rem;letter-spacing:-.02em;line-height:1;margin:0;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+    h1 small{display:block;font-family:system-ui,sans-serif;font-size:.56rem;font-weight:900;letter-spacing:.3em;color:var(--gold2);margin-top:3px}
+    #status{margin:0 0 0 auto;text-align:right;font-size:.72rem;font-weight:700;color:#e8d5a8;max-width:46%}
+    h2{font-family:Georgia,"Times New Roman",serif;font-size:1.22rem;margin:0 0 11px}
+    h3{font-size:1rem;margin:14px 0 8px}
+    p{line-height:1.5}.muted{color:var(--muted)}.small{font-size:.88rem}
+    .card{position:relative;border:1px solid var(--border);border-radius:18px;padding:15px;margin:12px 2px;box-shadow:var(--shadow);animation:fadeUp .35s ease both;
+      background:
+        repeating-linear-gradient(0deg,rgba(120,90,40,.035) 0 1px,transparent 1px 3px),
+        linear-gradient(180deg,var(--surface),var(--surface2))}
+    .card::before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--gold) 34%,transparent);border-radius:14px;pointer-events:none}
+    .warning{background:var(--warning)}
+    .hidden{display:none!important}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .grow{flex:1}.error{color:#ffb3a6;font-weight:700;padding:0 6px}
+    button,input,select{font:inherit}
+    button{border:1px solid #8a6a2f;background:linear-gradient(180deg,#fff3d2,#e4cd94);color:#33230a;border-radius:12px;padding:11px 14px;font-weight:900;cursor:pointer;
+      box-shadow:0 4px 0 #7c5c1d,0 7px 14px rgba(0,0,0,.22),inset 0 1px 0 #fffbe9;transition:transform .13s ease,box-shadow .13s ease,filter .13s ease}
+    @media (prefers-color-scheme:dark){button{background:linear-gradient(180deg,#4a3719,#37270f);color:#f7e7c3}}
+    button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.05)}
+    button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #7c5c1d}
+    button.primary{background:linear-gradient(180deg,#12a874,#065f3f);color:#fff;border-color:#043d29;box-shadow:0 4px 0 #032e1f,0 8px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+    button.danger{color:var(--danger)} button:disabled{opacity:.45;cursor:not-allowed}
+    input,select{width:100%;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:11px 12px}
+    input:focus,select:focus,button:focus-visible,.space:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+    label{display:block;font-weight:700;margin:10px 0 5px}
+    .state-banner{border:1.5px solid var(--gold);border-radius:13px;padding:11px 13px;font-weight:900;
+      background:repeating-linear-gradient(-45deg,rgba(198,147,18,.08) 0 8px,transparent 8px 16px),linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface2));
+      box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--surface) 70%,transparent)}
+    .state-banner.buy{box-shadow:0 0 0 2px rgba(198,147,18,.35),0 8px 20px rgba(120,85,0,.2)}
+
+    /* ===== TABULEIRO FÍSICO ===== */
+    #boardWrap{width:min(100%,680px);margin:2px auto 14px;padding:clamp(6px,2vw,13px);border-radius:20px;position:relative;
+      background:
+        repeating-linear-gradient(91deg,rgba(0,0,0,.22) 0 1px,transparent 1px 7px,rgba(255,214,150,.07) 7px 8px,transparent 8px 15px),
+        linear-gradient(135deg,#7a4e24,#412610 38%,#86592c 68%,#2e1a09);
+      box-shadow:0 30px 60px rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,228,170,.7),inset 0 0 0 2px rgba(212,170,60,.75),inset 0 0 34px rgba(0,0,0,.5)}
+    #board{display:grid;grid-template-columns:1.22fr repeat(5,1fr) 1.22fr;grid-template-rows:1.22fr repeat(5,1fr) 1.22fr;aspect-ratio:1;
+      background:#e8d9b4;border:3px solid #1f1407;border-radius:9px;overflow:hidden;box-shadow:inset 0 0 0 2px #d4aa3c,0 2px 8px rgba(0,0,0,.5)}
+    .space{display:flex;flex-direction:column;position:relative;border:.8px solid #3a2a12;background:var(--ivory);color:var(--ink);overflow:hidden;text-align:center;cursor:pointer;min-width:0;min-height:0;
+      box-shadow:inset 0 0 0 1.5px rgba(255,250,230,.85),inset 0 -7px 10px rgba(110,80,30,.14);transition:filter .15s ease}
+    .space:hover{filter:brightness(1.06) saturate(1.08);z-index:4}
+    .space .photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(1.18) contrast(1.05)}
+    .space .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 30%,transparent 58%,rgba(20,12,2,.34));box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+    .scene{position:relative;flex:1;min-height:0;overflow:hidden}
+    .stripe{position:relative;flex:0 0 8px;z-index:3;border-bottom:1.5px solid rgba(25,16,4,.75);
+      box-shadow:inset 0 2px 2px rgba(255,255,255,.55),inset 0 -3px 4px rgba(0,0,0,.28),0 2px 3px rgba(0,0,0,.3)}
+    .plate{position:relative;flex:0 0 auto;margin:1.5px;z-index:3;padding:1.5px 0 2px;border-radius:3px;
+      background:linear-gradient(180deg,rgba(255,249,228,.97),rgba(240,222,182,.96));border:1px solid rgba(74,54,20,.65);
+      box-shadow:0 -2px 6px rgba(0,0,0,.3),inset 0 1px 0 #fffdf2}
+    .space-name{font-size:clamp(.43rem,1.82vw,.72rem);font-weight:950;line-height:.98;letter-spacing:-.03em;text-transform:uppercase;overflow-wrap:anywhere}
+    .space-price{font-family:Georgia,serif;font-size:clamp(.42rem,1.75vw,.7rem);font-weight:900;line-height:1.05;color:#5d430a}
+    .space.selected{outline:3.5px solid #ffd83d;outline-offset:-3.5px;z-index:6;box-shadow:inset 0 0 0 6px rgba(255,216,61,.35)}
+    .space.pending{animation:pendingGlow 1s ease-in-out infinite;z-index:6}
+    .space.active-space{box-shadow:inset 0 0 0 3px rgba(6,180,120,.9)}
+    .owner-ribbon{position:absolute;z-index:5;top:0;left:0;max-width:96%;padding:1px 4px 1px 3px;border-radius:0 99px 99px 0;color:#fff;
+      font-size:clamp(.4rem,1.7vw,.66rem);font-weight:950;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      border:1px solid rgba(255,255,255,.9);border-left:0;box-shadow:0 2px 5px rgba(0,0,0,.5);text-shadow:0 1px 2px rgba(0,0,0,.7)}
+    .buildings{position:absolute;z-index:5;left:0;right:0;bottom:1px;display:flex;justify-content:center;align-items:flex-end;gap:2px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+    .mini-house{position:relative;width:clamp(7px,2.5vw,13px);height:clamp(6px,2.1vw,11px);background:linear-gradient(90deg,#0b6e42,#17b36c 55%,#07532f);border:1px solid rgba(0,40,22,.8);border-radius:1px}
+    .mini-house::before{content:"";position:absolute;left:-14%;right:-14%;top:-62%;height:68%;background:linear-gradient(180deg,#8c2f1c,#5d1a0d);clip-path:polygon(50% 0,100% 100%,0 100%)}
+    .mini-house::after{content:"";position:absolute;left:36%;bottom:0;width:28%;height:58%;background:#fff2bd}
+    .mini-hotel{position:relative;width:clamp(15px,5vw,26px);height:clamp(12px,4vw,21px);border:1px solid #4d0d08;border-radius:2px 2px 0 0;
+      background:repeating-linear-gradient(90deg,#ffe9a3 0 3px,transparent 3px 7px),repeating-linear-gradient(0deg,transparent 0 4px,rgba(0,0,0,.35) 4px 5px),linear-gradient(90deg,#8f1710,#d63a2a 55%,#741009)}
+    .mini-hotel::before{content:"H";position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-size:8px;font-weight:950;color:#fff;background:#8f1710;border:1px solid #ffd9a0;border-radius:2px;padding:0 2px;line-height:1.2}
+    .mortgage-stamp{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-14deg);color:#c81e12;border:2px solid #c81e12;border-radius:3px;
+      padding:0 3px;font-size:clamp(.38rem,1.6vw,.62rem);font-weight:950;letter-spacing:.04em;background:rgba(255,244,220,.82);box-shadow:0 2px 5px rgba(0,0,0,.3);white-space:nowrap}
+    /* especiais ilustradas */
+    .space.special{background:
+      radial-gradient(circle at 50% 34%,rgba(255,252,232,.98),rgba(255,252,232,0) 58%),
+      repeating-linear-gradient(45deg,rgba(150,110,40,.09) 0 5px,transparent 5px 10px),
+      linear-gradient(180deg,#f7e7bd,#e2c98d)}
+    .space.special[data-kind="luck"]{background:radial-gradient(circle at 50% 32%,#eaffdc,transparent 58%),repeating-conic-gradient(from 0deg at 50% 36%,rgba(255,255,255,.22) 0 10deg,transparent 10deg 20deg),linear-gradient(180deg,#39a866,#0d6339)}
+    .space.special[data-kind="tax"]{background:repeating-linear-gradient(0deg,rgba(90,70,40,.14) 0 1px,transparent 1px 7px),linear-gradient(180deg,#fff8df,#d9c69b)}
+    .space.special[data-kind="dividends"]{background:radial-gradient(circle at 50% 30%,#fff3ae,transparent 58%),repeating-conic-gradient(from 0deg at 50% 36%,rgba(255,255,255,.25) 0 10deg,transparent 10deg 20deg),linear-gradient(180deg,#e7bd35,#9a6d05)}
+    .space.special[data-kind="prison"],.space.special[data-kind="goPrison"]{background:repeating-linear-gradient(90deg,#2d3138 0 3px,#7d8794 3px 5px,rgba(30,34,40,.25) 5px 13px),linear-gradient(180deg,#aeb8c2,#5c6672)}
+    .space.special[data-kind="start"]{background:conic-gradient(#191919 25%,#fff 0 50%,#191919 0 75%,#fff 0) 0 0/14px 14px,linear-gradient(#0d7a50,#0d7a50);background-blend-mode:overlay}
+    .space.special[data-kind="free"]{background:radial-gradient(circle at 78% 16%,#fff0a0 0 9%,transparent 22%),linear-gradient(180deg,#63c7e8 0 52%,#1593b8 53% 72%,#e8cf8d 73%)}
+    .special-icon{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(1rem,5.2vw,2rem);line-height:1;
+      filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.95),rgba(255,240,200,.82) 62%,rgba(190,150,70,.9));
+      border:1.5px solid rgba(90,65,20,.7);border-radius:50%;width:clamp(20px,7vw,40px);aspect-ratio:1;display:grid;place-items:center;box-shadow:0 4px 8px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.55)}
+    .tokens{position:absolute;z-index:8;left:1px;right:1px;bottom:0;display:flex;justify-content:center;align-items:flex-end;gap:1px;pointer-events:none}
+    .token{--token:#333;position:relative;width:clamp(12px,3.8vw,21px);height:clamp(17px,5.4vw,29px);flex:0 0 auto;animation:tokenHop .5s cubic-bezier(.2,1.4,.4,1) both;
+      filter:drop-shadow(0 4px 3px rgba(0,0,0,.55))}
+    .token::before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:58%;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(255,255,255,.95);
+      background:radial-gradient(circle at 32% 26%,#fff 0 10%,color-mix(in srgb,var(--token) 55%,white) 34%,var(--token) 68%,color-mix(in srgb,var(--token) 55%,black))}
+    .token::after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:66%;border:1.5px solid rgba(255,255,255,.95);
+      border-radius:46% 46% 18% 18%/78% 78% 12% 12%;
+      background:linear-gradient(90deg,color-mix(in srgb,var(--token) 55%,black),color-mix(in srgb,var(--token) 62%,white) 32%,var(--token) 58%,color-mix(in srgb,var(--token) 48%,black));
+      box-shadow:inset 0 -4px 3px rgba(0,0,0,.4),inset 0 3px 2px rgba(255,255,255,.45)}
+
+    /* centro: cidade, cartas, dinheiro e dados */
+    .center{grid-column:2/7;grid-row:2/7;position:relative;overflow:hidden;border:1.5px solid #2b1c08;color:#fff6dc;
+      background-position:center;background-size:cover;background-color:#073d2b;
+      box-shadow:inset 0 0 0 3px rgba(244,214,124,.8),inset 0 0 70px rgba(0,0,0,.55)}
+    .center::before{content:"";position:absolute;inset:0;background:
+      linear-gradient(180deg,rgba(4,42,30,.35),rgba(4,42,30,0) 36%,rgba(3,30,22,.05) 62%,rgba(3,34,24,.78)),
+      radial-gradient(ellipse at 50% 46%,transparent 42%,rgba(0,20,14,.5))}
+    .center::after{content:"";position:absolute;inset:6px;border:1.5px solid rgba(244,214,124,.75);border-radius:6px;pointer-events:none;box-shadow:inset 0 0 0 3px rgba(4,50,36,.35)}
+    .title-banner{position:absolute;z-index:3;left:9%;right:9%;top:4.5%;text-align:center;padding:3.5% 3% 4.5%;border-radius:10px;transform:rotate(-1.2deg);
+      background:linear-gradient(180deg,#0e7a54,#04402c 72%,#032e1f);border:2px solid #f4d67c;
+      box-shadow:0 10px 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 3px rgba(244,214,124,.35)}
+    .center-eyebrow{font-size:clamp(.44rem,1.8vw,.68rem);font-weight:950;letter-spacing:.34em;color:#f4d67c}
+    .title-banner strong{display:block;font-family:Georgia,"Times New Roman",serif;font-size:clamp(.95rem,5.4vw,2rem);letter-spacing:-.025em;line-height:.92;text-transform:uppercase;
+      color:#fff3cf;text-shadow:0 2px 0 #8a6408,0 5px 12px rgba(0,0,0,.65)}
+    .title-banner .ribbon{margin:4px auto 0;width:72%;height:5px;border-radius:99px;background:linear-gradient(90deg,#159a5c 0 46%,#f4c81e 46% 76%,#2456a6 76%);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+    .deck{position:absolute;z-index:3;width:22.5%;aspect-ratio:.72;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;
+      font-weight:950;text-transform:uppercase;letter-spacing:.05em;font-size:clamp(.42rem,1.9vw,.72rem);line-height:1.05;padding:4px;
+      box-shadow:3px 3px 0 #e9dcba,6px 6px 0 #cbb586,10px 14px 20px rgba(0,0,0,.55);border:2px solid rgba(255,248,220,.95)}
+    .deck .deck-icon{font-size:clamp(1rem,5vw,1.9rem);filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+    .deck-luck{left:5%;bottom:9%;transform:rotate(-9deg);color:#fff8dc;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.4),transparent 46%),repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,255,255,.14) 0 12deg,transparent 12deg 24deg),linear-gradient(160deg,#17a866,#045c37)}
+    .deck-bank{right:5%;bottom:9%;transform:rotate(9deg);color:#4a3200;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.65),transparent 48%),repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,255,255,.2) 0 12deg,transparent 12deg 24deg),linear-gradient(160deg,#f2cd4e,#b8860b)}
+    .money-fan{position:absolute;z-index:2;left:50%;bottom:1%;width:58%;height:13%;transform:translateX(-50%);pointer-events:none}
+    .note{position:absolute;left:50%;bottom:0;width:56%;aspect-ratio:2.15;border-radius:3px;border:1.5px solid rgba(60,45,15,.65);
+      display:grid;place-items:center;font-family:Georgia,serif;font-weight:950;font-size:clamp(.45rem,2vw,.75rem);color:rgba(30,40,25,.85);
+      box-shadow:0 5px 10px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,255,255,.5),inset 0 0 18px rgba(90,70,20,.3);transform-origin:50% 110%}
+    .note::before{content:"";position:absolute;width:26%;aspect-ratio:1;border:1.5px solid rgba(60,70,50,.45);border-radius:50%}
+    .dice-tray{position:absolute;z-index:4;left:50%;bottom:5%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:52%}
+    .dice{display:flex;gap:9px;justify-content:center;align-items:center;padding:7px 10px;border-radius:14px;
+      background:radial-gradient(ellipse at 50% 35%,#117a55,#043d2a 78%);border:2px solid #6b4a1e;
+      box-shadow:0 12px 22px rgba(0,0,0,.55),inset 0 0 0 2px rgba(244,214,124,.55),inset 0 8px 16px rgba(0,0,0,.45)}
+    .die{width:clamp(34px,10.5vw,60px);aspect-ratio:1;border-radius:19%;padding:13%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);transform:rotate(-5deg);
+      background:linear-gradient(145deg,#ffffff,#f1e7cd 62%,#cdbb92);border:1px solid #a8905e;
+      box-shadow:0 9px 14px rgba(0,0,0,.55),inset 0 2px 2px #fff,inset -4px -5px 8px rgba(96,72,30,.35),inset 3px 3px 6px rgba(255,255,255,.8)}
+    .die:nth-child(2){transform:rotate(7deg)}
+    .die i{width:82%;aspect-ratio:1;border-radius:50%;place-self:center}
+    .die i.on{background:radial-gradient(circle at 35% 30%,#5a6a60,#0b130e 68%);box-shadow:inset 0 2px 3px rgba(0,0,0,.9),0 1px 1px rgba(255,255,255,.7)}
+    .dice.rolling .die{animation:diceRoll .6s cubic-bezier(.2,1.3,.35,1) both}
+    .dice.rolling .die:nth-child(2){animation-delay:.08s}
+    .turn-badge{background:linear-gradient(180deg,#173d2d,#071f15);border:1.5px solid #f4d67c;color:#fff3cf;border-radius:999px;padding:4px 11px;
+      font-size:clamp(.6rem,2.5vw,.84rem);font-weight:950;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+
+    /* jogadores como cartas */
+    #players{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}
+    .player{position:relative;overflow:hidden;padding:12px 11px 10px;border:1.5px solid #8a6a2f;border-radius:14px;
+      background:repeating-linear-gradient(0deg,rgba(120,90,40,.05) 0 1px,transparent 1px 3px),linear-gradient(180deg,#fff9e6,#ead9ae);color:#2a1c08;
+      box-shadow:0 8px 18px rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.65);transition:transform .16s ease,box-shadow .16s ease}
+    .player::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:var(--token,#333);box-shadow:inset 0 2px 2px rgba(255,255,255,.55),inset 0 -2px 3px rgba(0,0,0,.3)}
+    .player.current{outline:3px solid #ffd83d;transform:translateY(-3px) rotate(-.4deg);box-shadow:0 14px 28px rgba(0,0,0,.35),0 0 22px rgba(255,216,61,.45)}
+    .player.bankrupt{filter:grayscale(.85);opacity:.65}
+    .player-head{display:flex;align-items:center;gap:8px;min-height:32px}
+    .player .token{animation:none}
+    .player-name{font-weight:950;line-height:1.1;overflow-wrap:anywhere}
+    .player-money{font-family:Georgia,serif;font-size:1.32rem;font-weight:950;color:#065f3f;margin:5px 0 1px}
+    .player-where{font-size:.74rem;font-weight:750;color:#6f5a33;min-height:2em}
+    .prop-chips{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px;min-height:12px}
+    .prop-chip{width:17px;height:11px;border-radius:2px;border:1px solid rgba(40,28,8,.75);box-shadow:inset 0 3px 2px rgba(255,255,255,.5),0 2px 3px rgba(0,0,0,.25)}
+    .prop-chip.mortgaged{filter:grayscale(1);opacity:.55}
+    .pill{display:inline-block;border:1px solid #8a6a2f;border-radius:999px;padding:2px 8px;font-size:.7rem;font-weight:950;color:#5d430a;background:#fff3d2;margin-top:5px}
+    .pill.turn{background:linear-gradient(180deg,#ffe27a,#e0ae2e)}
+
+    /* título de posse */
+    .deed{max-width:430px;margin:10px auto;border-radius:15px;overflow:hidden;border:2px solid #6f5320;color:#2a1c08;transform:rotate(-.5deg);
+      background:repeating-linear-gradient(0deg,rgba(120,90,40,.045) 0 1px,transparent 1px 3px),linear-gradient(180deg,#fffaf0,#efdfba);
+      box-shadow:0 20px 38px rgba(0,0,0,.38),inset 0 0 0 4px rgba(255,255,255,.7)}
+    .deed-photo{position:relative;height:172px;background-size:cover;background-position:center}
+    .deed-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08),transparent 42%,rgba(15,9,2,.72))}
+    .deed-band{position:absolute;z-index:2;left:0;right:0;top:0;padding:7px 12px;color:#fff;font-size:.66rem;font-weight:950;letter-spacing:.24em;text-transform:uppercase;
+      text-shadow:0 1px 3px rgba(0,0,0,.7);box-shadow:inset 0 2px 2px rgba(255,255,255,.5),inset 0 -4px 6px rgba(0,0,0,.3),0 4px 10px rgba(0,0,0,.35)}
+    .deed-title{position:absolute;z-index:2;left:14px;right:14px;bottom:10px;color:#fff6dc;font-family:Georgia,serif;font-size:1.75rem;font-weight:950;line-height:1;text-shadow:0 3px 10px rgba(0,0,0,.85)}
+    .deed-price{position:absolute;z-index:2;right:12px;top:42px;transform:rotate(5deg);background:radial-gradient(circle at 35% 30%,#fff0ae,#eec34d 55%,#a97608);
+      border:2px solid #fff0ae;color:#4a3200;border-radius:50%;width:72px;height:72px;display:grid;place-items:center;text-align:center;
+      font-family:Georgia,serif;font-weight:950;font-size:.92rem;line-height:1.05;box-shadow:0 8px 16px rgba(0,0,0,.45),inset 0 0 0 3px rgba(124,86,3,.35)}
+    .deed-body{padding:12px 15px 14px}
+    .deed-owner{font-weight:950;margin-bottom:8px}
+    .rent-table{display:grid;gap:0;border:1px solid #c4a76a;border-radius:9px;overflow:hidden;font-size:.86rem}
+    .rent-row{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;background:rgba(255,252,240,.75)}
+    .rent-row:nth-child(even){background:rgba(220,196,145,.42)}
+    .rent-row b{font-family:Georgia,serif}
+    .deed-fine{font-size:.74rem;color:#6f5a33;margin:9px 0 0}
+    .property{display:flex;gap:11px;border:1.5px solid #8a6a2f;border-radius:13px;padding:8px;margin:9px 0;overflow:hidden;color:#2a1c08;
+      background:linear-gradient(180deg,#fff9e6,#ead9ae);box-shadow:0 7px 16px rgba(0,0,0,.2)}
+    .property-thumb{flex:0 0 82px;min-height:76px;border-radius:8px;background-size:cover;background-position:center;border:1px solid rgba(60,42,12,.7);position:relative;overflow:hidden}
+    .property-thumb::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:var(--group,#999);box-shadow:inset 0 2px 2px rgba(255,255,255,.55)}
+    .property-main{flex:1;min-width:0}
+    .checks{display:grid;gap:6px;margin:8px 0}.checks label{display:flex;gap:8px;align-items:center;font-weight:650;margin:0;padding:8px 10px;border:1px solid var(--border);border-radius:11px;background:var(--surface2)}
+    .checks input{width:auto}
+    .log{max-height:260px;overflow:auto;padding:0;list-style:none;margin:0}
+    .log li{margin:7px 0;line-height:1.38;padding:9px 11px 9px 14px;border-left:5px solid var(--gold);border-radius:4px 11px 11px 4px;background:color-mix(in srgb,var(--surface2) 72%,transparent)}
+    .log li:first-child{font-weight:900;border-left-color:var(--accent);box-shadow:0 5px 14px rgba(0,0,0,.14)}
+    .credits{text-align:center;font-size:.76rem;color:#d8c08a;margin:16px 6px 0}
+    .credits a{color:#f4d67c;font-weight:800}
+    code{overflow-wrap:anywhere}
+
+    /* ===== CAMADA 3D (CSS puro, sem bibliotecas) =====
+       Cena real com perspective + preserve-3d: o tabuleiro é um objeto
+       espesso inclinado sobre a mesa, as casas têm relevo, peões e
+       construções ficam de pé (contra-rotação), os dados são cubos com
+       cinco faces e cartas/notas/título têm camadas de verdade.
+       Inclinação moderada (26°) e perspectiva longa para o fundo
+       continuar legível e os toques continuarem precisos no celular. */
+    body{overflow-x:clip}
+    #boardWrap{background:none;box-shadow:none;padding:4px 0 10px;margin:-6px auto 4px;
+      perspective:min(2600px,390vw);perspective-origin:50% 40%}
+    /* sombra projetada do tabuleiro na mesa */
+    #boardWrap::before{content:"";position:absolute;left:5%;right:1%;top:15%;bottom:0;border-radius:22px;
+      background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.78));
+      clip-path:polygon(6.5% 0,93.5% 0,100% 100%,0 100%);filter:blur(13px)}
+    /* luz quente vindo de cima da mesa */
+    #boardWrap::after{content:"";position:absolute;inset:-14px -6px 0;z-index:3;pointer-events:none;
+      background:radial-gradient(ellipse at 50% 0%,rgba(255,224,158,.17),transparent 52%)}
+    #board{position:relative;width:95.8%;margin:auto;gap:1.2px;padding:clamp(5px,1.6vw,12px);
+      overflow:visible;border:2px solid #201305;border-radius:14px;
+      background:
+        repeating-linear-gradient(91deg,rgba(0,0,0,.22) 0 1px,transparent 1px 7px,rgba(255,214,150,.07) 7px 8px,transparent 8px 15px),
+        linear-gradient(135deg,#7a4e24,#412610 38%,#86592c 68%,#2e1a09);
+      box-shadow:inset 0 1px 0 rgba(255,228,170,.75),inset 0 0 0 2px rgba(212,170,60,.8),inset 0 0 30px rgba(0,0,0,.55);
+      transform:rotateX(calc(26deg + var(--par-x,0deg))) rotateY(calc(-4.5deg + var(--par-y,0deg)));
+      transform-style:preserve-3d;transition:transform .45s ease-out}
+    /* espessura: frente e lateral de madeira do tabuleiro */
+    #board::before{content:"";position:absolute;left:5px;right:5px;top:100%;height:24px;
+      transform-origin:50% 0;transform:rotateX(-90deg);
+      background:linear-gradient(180deg,#e8c15c 0 2.5px,#6b451c 2.5px 6px,#412610 55%,#1d1005);
+      box-shadow:inset 0 -3px 5px rgba(0,0,0,.7)}
+    #board::after{content:"";position:absolute;left:100%;top:5px;bottom:3px;width:24px;
+      transform-origin:0 50%;transform:rotateY(90deg);
+      background:linear-gradient(90deg,#c99a34 0 2.5px,#523311 2.5px 6px,#2e1a09 60%,#150c03)}
+
+    /* casas em relevo, com beiral frontal */
+    .space{overflow:visible;border-radius:3px;transform:translateZ(7px);transform-style:preserve-3d;
+      box-shadow:0 4px 5px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,250,230,.85),inset 0 -7px 10px rgba(110,80,30,.14);
+      transition:transform .18s ease,box-shadow .18s ease}
+    .space::after{content:"";position:absolute;left:1px;right:1px;top:100%;height:7px;pointer-events:none;
+      transform-origin:50% 0;transform:rotateX(-90deg);
+      background:linear-gradient(180deg,#c8a76a,#7c5c28 60%,#4c3712)}
+    .space:hover{filter:none;transform:translateZ(15px);box-shadow:0 10px 12px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(255,250,230,.9)}
+    .space:hover .photo{filter:saturate(1.28) contrast(1.08) brightness(1.08)}
+    .space.selected,.space.pending,.space:focus-visible{transform:translateZ(13px)}
+    .scene{overflow:visible;transform-style:preserve-3d}
+    .space .photo{border-radius:2px}
+    .stripe{transform:translateZ(4px)}
+    .plate{transform:translateZ(5px);box-shadow:0 3px 5px rgba(0,0,0,.45),inset 0 1px 0 #fffdf2}
+    .owner-ribbon{transform:translateZ(15px)}
+    .space-name{font-size:clamp(.42rem,1.72vw,.7rem);letter-spacing:-.04em}
+    .special-icon{transform:translate(-50%,-50%) translateZ(12px);box-shadow:0 7px 9px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.55)}
+    .mortgage-stamp{top:64%;transform:translate(-50%,-50%) rotate(-14deg) translateZ(20px)}
+
+    /* construções isométricas: frente, lateral e telhado */
+    .buildings{transform-style:preserve-3d}
+    #board .buildings{transform:translateZ(8px) rotateX(-26deg);transform-origin:50% 100%;gap:1.5px}
+    .mini-house{width:clamp(8px,2.4vw,12px);height:clamp(6.5px,2vw,10px);z-index:1}
+    .mini-house::before{z-index:2}
+    .b-side{position:absolute;left:100%;top:0;width:40%;height:100%;transform:skewY(-38deg);transform-origin:0 50%;
+      border:1px solid rgba(0,30,16,.85);border-left:0;
+      background:linear-gradient(#ffe9a3,#ffe9a3) center 38%/52% 30% no-repeat,linear-gradient(90deg,#08532f,#043d22)}
+    .mini-house .b-roof{position:absolute;left:40%;top:-98%;width:118%;height:104%;z-index:1;
+      clip-path:polygon(9% 36%,42% 1%,92% 60%,58% 96%);
+      background:linear-gradient(115deg,#a03d20,#5d1a0d 72%)}
+    .mini-hotel{width:clamp(15px,4.8vw,25px);height:clamp(12px,3.9vw,20px);z-index:1}
+    .mini-hotel .b-side{width:38%;border-color:#3a0a05;
+      background:repeating-linear-gradient(0deg,#ffe9a3 0 3px,transparent 3px 7px) center/46% 86% no-repeat,linear-gradient(90deg,#741009,#4d0d08)}
+    .mini-hotel .b-roof{position:absolute;left:-5%;top:-34%;width:148%;height:38%;z-index:1;
+      clip-path:polygon(0 100%,26% 0,100% 0,74% 100%);
+      background:linear-gradient(100deg,#8a3a24,#4d160b 75%);border:0}
+    .mini-hotel::before{top:-11px;z-index:3;box-shadow:0 3px 4px rgba(0,0,0,.5)}
+
+    /* peões de pé, com base redonda e brilho */
+    .tokens{transform:translateZ(7px);transform-style:preserve-3d}
+    #board .token{width:clamp(14px,4.2vw,23px);height:clamp(19px,5.6vw,30px);
+      transform-origin:50% 100%;animation:tokenHop3d .55s cubic-bezier(.2,1.4,.4,1) both}
+    .pawn-base{position:absolute;left:-16%;right:-16%;bottom:-5%;height:27%;border-radius:50%;
+      border:1px solid rgba(255,255,255,.9);
+      background:radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--token) 62%,white) 0 30%,var(--token) 58%,color-mix(in srgb,var(--token) 42%,black));
+      box-shadow:0 4px 5px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.8)}
+
+    /* centro rebaixado; placa, baralhos, notas e dados acima dele */
+    .center{overflow:visible;border-radius:6px;transform:translateZ(2px);transform-style:preserve-3d}
+    .center::after{transform:translateZ(3px)}
+    .title-banner{transform:translateZ(11px) rotate(-1.2deg);transform-style:preserve-3d;
+      box-shadow:5px 13px 16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 3px rgba(244,214,124,.35)}
+    .title-banner::before{content:"";position:absolute;left:3%;right:3%;top:100%;height:11px;
+      transform-origin:50% 0;transform:rotateX(-90deg);
+      background:linear-gradient(180deg,#d4aa3c 0 2px,#043d29 2px,#021f15)}
+    .deck{transform-style:preserve-3d;box-shadow:6px 15px 17px rgba(0,0,0,.55)}
+    .deck::before{content:"";position:absolute;left:2%;right:2%;top:100%;height:15px;
+      transform-origin:50% 0;transform:rotateX(-90deg);
+      background:repeating-linear-gradient(180deg,#fff8e2 0 1.6px,#cbb586 1.6px 3.2px)}
+    .deck-luck{transform:translateZ(15px) rotate(-9deg)}
+    .deck-luck::after{content:"";position:absolute;left:100%;top:2%;bottom:2%;width:15px;
+      transform-origin:0 50%;transform:rotateY(90deg);
+      background:repeating-linear-gradient(90deg,#efe2c2 0 1.6px,#b39a68 1.6px 3.2px)}
+    .deck-bank{transform:translateZ(15px) rotate(9deg)}
+    .deck-bank::after{content:"";position:absolute;right:100%;top:2%;bottom:2%;width:15px;
+      transform-origin:100% 50%;transform:rotateY(-90deg);
+      background:repeating-linear-gradient(90deg,#b39a68 0 1.6px,#efe2c2 1.6px 3.2px)}
+    .deck .deck-icon{transform:translateZ(5px)}
+    .money-fan{transform:translateX(-50%) translateZ(3px);transform-style:preserve-3d}
+    .note{box-shadow:3px 7px 9px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.5),inset 0 0 18px rgba(90,70,20,.3)}
+    .dice-tray{transform:translateX(-50%);transform-style:preserve-3d}
+    .dice{position:relative;transform:translateZ(8px);transform-style:preserve-3d;
+      box-shadow:6px 15px 19px rgba(0,0,0,.6),inset 0 0 0 2px rgba(244,214,124,.55),inset 0 8px 16px rgba(0,0,0,.45)}
+    .dice::before{content:"";position:absolute;left:3%;right:3%;top:100%;height:9px;
+      transform-origin:50% 0;transform:rotateX(-90deg);
+      background:linear-gradient(180deg,#8a5f2c,#412610 60%,#1d1005)}
+    .turn-badge{transform:translateZ(14px)}
+
+    /* dados como cubos de verdade: topo, frente, fundo e laterais */
+    .die{--die:clamp(34px,10.5vw,58px);--yaw:-9deg;position:relative;width:var(--die);height:var(--die);
+      padding:0;display:block;background:none;border:0;box-shadow:none;border-radius:0;
+      transform:rotateZ(var(--yaw));transform-style:preserve-3d}
+    .die:nth-child(2){--yaw:12deg;transform:rotateZ(var(--yaw))}
+    .die::before{content:"";position:absolute;inset:6% -8% -12% 10%;border-radius:24%;
+      background:rgba(0,0,0,.55);filter:blur(4px);transform:translateZ(1px)}
+    .die-face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+      padding:13%;border-radius:12%;border:1px solid #a8905e;backface-visibility:hidden;
+      background:linear-gradient(145deg,#ffffff,#f1e7cd 62%,#d8c69c);
+      box-shadow:inset 0 2px 2px #fff,inset -4px -5px 8px rgba(96,72,30,.32),inset 3px 3px 6px rgba(255,255,255,.8)}
+    .face-top{transform:translateZ(calc(var(--die) - 1px))}
+    .face-front{transform-origin:50% 100%;transform:rotateX(-90deg);
+      background:linear-gradient(180deg,#efe1bd,#c3ab7c 78%,#a8905e)}
+    .face-back{transform-origin:50% 0;transform:rotateX(90deg);background:linear-gradient(0deg,#efe1bd,#b7a075)}
+    .face-right{transform-origin:100% 50%;transform:rotateY(90deg);
+      background:linear-gradient(270deg,#e2d0a4,#b09a6c 78%,#94804f)}
+    .face-left{transform-origin:0 50%;transform:rotateY(-90deg);
+      background:linear-gradient(90deg,#e2d0a4,#b7a075 78%,#9a8557)}
+    .dice.rolling .die{animation:diceRoll3d .78s cubic-bezier(.2,1.15,.35,1) both}
+
+    /* título de posse: pilha de cartas, foto, moeda e texto em planos */
+    .deed{position:relative;overflow:visible;transform-style:preserve-3d;
+      transform:perspective(950px) rotateX(3.5deg) rotateY(-6deg) rotate(-.6deg);
+      box-shadow:16px 26px 36px rgba(0,0,0,.42),inset 0 0 0 4px rgba(255,255,255,.7);
+      transition:transform .35s ease}
+    .deed:hover{transform:perspective(950px) rotateX(1.5deg) rotateY(-2.5deg) rotate(-.3deg)}
+    .deed::before,.deed::after{content:"";position:absolute;inset:0;border-radius:15px;border:2px solid #8a6a2f}
+    .deed::before{transform:translateZ(-11px) translate(8px,7px) rotate(1.5deg);
+      background:repeating-linear-gradient(0deg,rgba(120,90,40,.07) 0 1px,transparent 1px 3px),linear-gradient(180deg,#f3e4c0,#dcc493)}
+    .deed::after{transform:translateZ(-22px) translate(-7px,11px) rotate(-2deg);
+      background:radial-gradient(circle at 50% 40%,rgba(244,214,124,.5),transparent 46%),repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,255,255,.1) 0 12deg,transparent 12deg 24deg),linear-gradient(160deg,#0e7a54,#03301f)}
+    .deed-photo{border-radius:13px 13px 0 0;transform-style:preserve-3d}
+    .deed-photo::after{border-radius:13px 13px 0 0;
+      background:radial-gradient(ellipse at 22% 0%,rgba(255,236,190,.38),transparent 52%),linear-gradient(180deg,rgba(0,0,0,.08),transparent 42%,rgba(15,9,2,.72))}
+    .deed-band{border-radius:13px 13px 0 0;transform:translateZ(6px)}
+    .deed-title{transform:translateZ(24px)}
+    .deed-price{transform:translateZ(38px) rotate(5deg);box-shadow:7px 13px 18px rgba(0,0,0,.5),inset 0 0 0 3px rgba(124,86,3,.35)}
+    .deed-body{transform:translateZ(5px)}
+    .deed .buildings{left:auto;right:20px;bottom:14px;gap:3px;transform:translateZ(28px)}
+    .deed .mini-house{width:19px;height:16px}
+    .deed .mini-hotel{width:40px;height:32px}
+    .player{box-shadow:5px 10px 18px rgba(0,0,0,.3),inset 0 0 0 3px rgba(255,255,255,.65)}
+    @keyframes tokenHop3d{
+      0%{transform:translateZ(34px) rotateX(-26deg) scale(.86)}
+      55%{transform:translateZ(2px) rotateX(-26deg) scale(1.06,.92)}
+      100%{transform:translateZ(6px) rotateX(-26deg)}}
+    @keyframes diceRoll3d{
+      0%{transform:translateZ(84px) rotateX(-170deg) rotateY(130deg) rotateZ(0deg)}
+      42%{transform:translateZ(14px) rotateX(38deg) rotateY(-46deg) rotateZ(calc(var(--yaw) + 24deg))}
+      68%{transform:translateZ(40px) rotateX(-16deg) rotateY(18deg) rotateZ(calc(var(--yaw) - 10deg))}
+      86%{transform:translateZ(5px) rotateX(6deg) rotateY(-5deg) rotateZ(calc(var(--yaw) + 4deg))}
+      100%{transform:translateZ(0) rotateX(0deg) rotateY(0deg) rotateZ(var(--yaw))}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+    @keyframes tokenHop{0%{transform:translateY(-13px) scale(.8)}55%{transform:translateY(2px) scale(1.06,.92)}100%{transform:none}}
+    @keyframes diceRoll{0%{transform:translateY(-16px) rotate(-26deg) scale(.8)}45%{transform:translateY(4px) rotate(14deg) scale(1.08)}72%{transform:translateY(-4px) rotate(-6deg)}100%{transform:rotate(-5deg)}}
+    @keyframes pendingGlow{50%{box-shadow:inset 0 0 0 4.5px #ffd83d,0 0 22px rgba(255,216,61,.95);filter:brightness(1.14) saturate(1.2)}}
+    @media(max-width:370px){
+      main{padding-left:3px;padding-right:3px}h1{font-size:1.02rem;white-space:nowrap}h1 small{letter-spacing:.18em}#status{font-size:.62rem}.topbar .coin{width:30px;height:30px}#boardWrap{padding:5px;border-radius:15px}
+      .space-name{font-size:.4rem}.space-price{font-size:.38rem}
+      .plate{margin:1px;padding:1.5px 0 2px}
+      .special-icon{width:22px;font-size:.9rem}
+      .token{width:10px;height:15px}
+      .dice-tray{bottom:4%}
+    }
+    @media(min-width:640px){main{padding:16px 14px 48px}.card{padding:19px}.deed-photo{height:205px}}
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.001ms!important}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <span class="coin" aria-hidden="true">R$</span>
+    <h1>Banco Imobiliário<small>BRASIL • MULTIPLAYER</small></h1>
+    <p id="status">Carregando…</p>
+  </header>
+
+  <section class="card warning hidden" id="configWarning">
+    <h2>Falta configurar o Firebase</h2>
+    <p>Este arquivo ainda está com placeholders. Siga o <code>README.md</code>, crie o projeto gratuito no plano Spark e cole a configuração pública do seu app da Web em <code>FIREBASE_CONFIG</code>, no topo do script deste <code>index.html</code>.</p>
+  </section>
+
+  <section class="card hidden" id="joinCard">
+    <h2>Entrar na sala</h2>
+    <p class="muted small" id="joinHint">Digite seu nome. A partida aceita de 2 a 4 jogadores.</p>
+    <label for="nameInput">Seu nome</label>
+    <div class="row">
+      <input class="grow" id="nameInput" maxlength="24" autocomplete="nickname" placeholder="Ex.: Caio">
+      <button class="primary" id="joinButton">Entrar</button>
+    </div>
+  </section>
+
+  <div id="boardWrap"><div id="board" aria-label="Tabuleiro"></div></div>
+  <section class="card" id="controlsCard"></section>
+  <section class="card"><h2>Jogadores</h2><div id="players"></div></section>
+  <section class="card" id="voiceCard"></section>
+  <section class="card" id="detailsCard"></section>
+  <section class="card" id="propertiesCard"></section>
+  <section class="card" id="tradeCard"></section>
+  <section class="card"><h2>Histórico</h2><ol class="log" id="log"></ol></section>
+  <p class="error" id="error" role="alert"></p>
+  <p class="credits">Fotos reais de licença livre dos lugares do tabuleiro. <a href="CREDITOS.md">Créditos e licenças das fotos</a></p>
+</main>
+<div id="remoteAudio" aria-hidden="true"></div>
+
+<script src="fotos.js"></script>
+<script type="module">
+/*
+  CONFIGURAÇÃO PÚBLICA DO FIREBASE
+  Cole aqui os valores do seu app da Web. Não coloque senha, chave privada
+  nem credencial de conta de serviço neste arquivo.
+*/
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC57Q3EUqU5i_bPeIACHm9OZJOucp-Fs3M",
+  authDomain: "banco-imobiliario-4ca0d.firebaseapp.com",
+  databaseURL: "https://banco-imobiliario-4ca0d-default-rtdb.firebaseio.com",
+  projectId: "banco-imobiliario-4ca0d",
+  storageBucket: "banco-imobiliario-4ca0d.firebasestorage.app",
+  messagingSenderId: "525379660741",
+  appId: "1:525379660741:web:64b7fbb4dcb9988c9339ac"
+};
+const GAME_PATH = "games/main";
+
+// === LÓGICA PURA: INÍCIO ===
+const BOARD = [
+  {type:"start", name:"Início", icon:"🏁"},
+  {type:"property", name:"Pelourinho", group:"marrom", color:"#8d5524", price:60},
+  {type:"property", name:"Olinda", group:"marrom", color:"#8d5524", price:80},
+  {type:"luck", name:"Sorte", icon:"🍀"},
+  {type:"property", name:"Recife Antigo", group:"azul-claro", color:"#5bc0de", price:100},
+  {type:"property", name:"Boa Viagem", group:"azul-claro", color:"#5bc0de", price:120},
+  {type:"prison", name:"Prisão (visita)", icon:"🔒"},
+  {type:"dividends", name:"Dividendos", icon:"💰"},
+  {type:"property", name:"Leblon", group:"rosa", color:"#e75480", price:140},
+  {type:"property", name:"Copacabana", group:"rosa", color:"#e75480", price:160},
+  {type:"tax", name:"Imposto", icon:"🧾"},
+  {type:"luck", name:"Sorte", icon:"🍀"},
+  {type:"free", name:"Parada Livre", icon:"🌴"},
+  {type:"property", name:"Savassi", group:"laranja", color:"#f08c00", price:180},
+  {type:"property", name:"Pampulha", group:"laranja", color:"#f08c00", price:200},
+  {type:"tax", name:"Imposto", icon:"🧾"},
+  {type:"property", name:"Batel", group:"vermelho", color:"#d64545", price:220},
+  {type:"property", name:"Água Verde", group:"vermelho", color:"#d64545", price:240},
+  {type:"goPrison", name:"Vá para a Prisão", icon:"🚓"},
+  {type:"property", name:"Av. Paulista", group:"verde", color:"#218c5a", price:260},
+  {type:"property", name:"Faria Lima", group:"verde", color:"#218c5a", price:300},
+  {type:"luck", name:"Sorte", icon:"🍀"},
+  {type:"property", name:"Jardins", group:"azul-escuro", color:"#2456a6", price:320},
+  {type:"property", name:"Itaim Bibi", group:"azul-escuro", color:"#2456a6", price:360}
+];
+const PLAYER_COLORS = ["#e63946", "#2477c9", "#f2a900", "#7b4fc9"];
+const HOUSE_RENT_MULTIPLIERS = [4, 10, 18, 28, 40]; // 1, 2, 3, 4 casas e hotel
+const START_MONEY = 1500, PASS_START = 200, TAX = 100, PRISON_FEE = 50, DIVIDENDS = 100;
+const money = value => "R$ " + Number(value || 0).toLocaleString("pt-BR");
+const clone = value => JSON.parse(JSON.stringify(value));
+const toArray = value => Array.isArray(value) ? value.filter(v => v !== null && v !== undefined)
+  : value && typeof value === "object" ? Object.keys(value).sort((a,b)=>Number(a)-Number(b)).map(k=>value[k]) : [];
+
+function normalizeState(raw){
+  if(!raw) return null;
+  const s = clone(raw);
+  s.version = 1;
+  s.status = ["lobby","playing","finished"].includes(s.status) ? s.status : "lobby";
+  s.players = toArray(s.players).map((p,i)=>({
+    uid:String(p.uid), name:String(p.name || "Jogador").slice(0,24),
+    color:p.color || PLAYER_COLORS[i % 4], money:Number(p.money ?? START_MONEY),
+    pos:Number(p.pos || 0) % BOARD.length, bankrupt:Boolean(p.bankrupt)
+  }));
+  s.hostUid = s.hostUid || s.players[0]?.uid || null;
+  s.current = Math.min(Math.max(0, Number(s.current || 0)), Math.max(0, s.players.length - 1));
+  s.phase = ["roll","decision","end"].includes(s.phase) ? s.phase : "roll";
+  s.dice = toArray(s.dice).map(Number).slice(0,2);
+  s.pendingBuy = s.pendingBuy === undefined || s.pendingBuy === null ? null : Number(s.pendingBuy);
+  s.properties = s.properties && typeof s.properties === "object" ? s.properties : {};
+  for(const [k,v] of Object.entries(s.properties)){
+    s.properties[k] = {ownerUid:v?.ownerUid || null, houses:Math.min(5,Math.max(0,Number(v?.houses||0))), mortgaged:Boolean(v?.mortgaged)};
+  }
+  if(s.trade){
+    s.trade.offerProps = toArray(s.trade.offerProps).map(Number);
+    s.trade.requestProps = toArray(s.trade.requestProps).map(Number);
+    s.trade.offerMoney = Math.max(0, Number(s.trade.offerMoney || 0));
+    s.trade.requestMoney = Math.max(0, Number(s.trade.requestMoney || 0));
+  } else s.trade = null;
+  s.log = toArray(s.log).map(String).slice(0,40);
+  s.winnerUid = s.winnerUid || null;
+  return s;
+}
+function addLog(s, message){ s.log = [message, ...(s.log || [])].slice(0,40); }
+function playerByUid(s, uid){ return s?.players.find(p=>p.uid===uid) || null; }
+function currentPlayer(s){ return s?.players[s.current] || null; }
+function prop(s, index){ return s.properties[String(index)] || {ownerUid:null,houses:0,mortgaged:false}; }
+function ensureProp(s, index){ return s.properties[String(index)] ||= {ownerUid:null,houses:0,mortgaged:false}; }
+function groupIndexes(index){ const g=BOARD[index].group; return BOARD.map((b,i)=>b.group===g?i:-1).filter(i=>i>=0); }
+function ownsGroup(s, uid, index){ return groupIndexes(index).every(i=>prop(s,i).ownerUid===uid); }
+function groupHasHouses(s, index){ return groupIndexes(index).some(i=>prop(s,i).houses>0); }
+function baseRent(index){ return Math.round(BOARD[index].price / 10); }
+function rentFor(s, index){
+  const p=prop(s,index); if(!p.ownerUid || p.mortgaged) return 0;
+  if(p.houses>0) return baseRent(index) * HOUSE_RENT_MULTIPLIERS[p.houses-1];
+  return baseRent(index) * (ownsGroup(s,p.ownerUid,index) ? 2 : 1);
+}
+function makePlayer(uid, name, index){
+  return {uid, name, color:PLAYER_COLORS[index%4], money:START_MONEY, pos:0, bankrupt:false};
+}
+function joinGame(s, uid, rawName){
+  const name=String(rawName||"").trim().replace(/\s+/g," ").slice(0,24);
+  if(!name) throw new Error("Digite seu nome para entrar.");
+  if(!s){
+    s={version:1,status:"lobby",hostUid:uid,players:[makePlayer(uid,name,0)],current:0,phase:"roll",dice:[],pendingBuy:null,properties:{},trade:null,log:[],winnerUid:null};
+    addLog(s, `${name} criou a sala.`); return s;
+  }
+  const existing=playerByUid(s,uid);
+  if(existing){ if(s.status==="lobby") existing.name=name; return s; }
+  if(s.status!=="lobby") throw new Error("A partida já começou. Você pode assistir.");
+  if(s.players.length>=4) throw new Error("A sala já tem 4 jogadores.");
+  s.players.push(makePlayer(uid,name,s.players.length));
+  addLog(s, `${name} entrou na sala.`); return s;
+}
+function startGame(s, uid){
+  if(!s || !playerByUid(s,uid)) throw new Error("Só quem está na sala pode começar.");
+  if(s.status!=="lobby") throw new Error("A partida não está na sala de espera.");
+  if(s.players.length<2) throw new Error("São necessários pelo menos 2 jogadores.");
+  s.players.forEach((p,i)=>Object.assign(p,{color:PLAYER_COLORS[i],money:START_MONEY,pos:0,bankrupt:false}));
+  Object.assign(s,{status:"playing",current:0,phase:"roll",dice:[],pendingBuy:null,properties:{},trade:null,winnerUid:null});
+  addLog(s,"A partida começou. Boa sorte!"); return s;
+}
+function leaveLobby(s, uid){
+  if(!s || s.status!=="lobby") throw new Error("Só é possível sair antes do início.");
+  const p=playerByUid(s,uid); if(!p) return s;
+  s.players=s.players.filter(x=>x.uid!==uid);
+  if(!s.players.length) return null;
+  if(s.hostUid===uid) s.hostUid=s.players[0].uid;
+  s.players.forEach((x,i)=>x.color=PLAYER_COLORS[i]);
+  addLog(s,`${p.name} saiu da sala.`); return s;
+}
+function resetGame(s, uid){
+  if(!s || !playerByUid(s,uid)) throw new Error("Só um jogador da sala pode reiniciar.");
+  if(s.hostUid!==uid && s.status!=="finished") throw new Error("Durante a partida, só o anfitrião pode reiniciar.");
+  s.players.forEach((p,i)=>Object.assign(p,{color:PLAYER_COLORS[i],money:START_MONEY,pos:0,bankrupt:false}));
+  Object.assign(s,{status:"lobby",current:0,phase:"roll",dice:[],pendingBuy:null,properties:{},trade:null,winnerUid:null});
+  addLog(s,"Nova sala preparada. Aguardando o início."); return s;
+}
+function checkWinner(s){
+  const active=s.players.filter(p=>!p.bankrupt);
+  if(s.status==="playing" && active.length===1){
+    s.status="finished"; s.winnerUid=active[0].uid; s.trade=null; s.pendingBuy=null;
+    addLog(s,`🏆 ${active[0].name} venceu a partida!`); return true;
+  }
+  return false;
+}
+function advanceTurn(s){
+  if(checkWinner(s)) return;
+  for(let n=1;n<=s.players.length;n++){
+    const i=(s.current+n)%s.players.length;
+    if(!s.players[i].bankrupt){ s.current=i; break; }
+  }
+  s.phase="roll"; s.dice=[]; s.pendingBuy=null;
+}
+function ownedIndexes(s,uid){ return BOARD.map((b,i)=>b.type==="property"&&prop(s,i).ownerUid===uid?i:-1).filter(i=>i>=0); }
+function sellOneHouseAutomatically(s,p){
+  const candidates=ownedIndexes(s,p.uid).filter(i=>{
+    const houses=prop(s,i).houses;
+    return houses>0 && houses===Math.max(...groupIndexes(i).map(x=>prop(s,x).houses));
+  }).sort((a,b)=>BOARD[b].price-BOARD[a].price);
+  if(!candidates.length) return false;
+  const i=candidates[0], refund=BOARD[i].price/4;
+  ensureProp(s,i).houses--; p.money+=refund;
+  addLog(s,`Para pagar a dívida, ${p.name} vendeu uma construção em ${BOARD[i].name} por ${money(refund)}.`); return true;
+}
+function mortgageOneAutomatically(s,p){
+  const candidates=ownedIndexes(s,p.uid)
+    .filter(i=>!prop(s,i).mortgaged && !groupHasHouses(s,i))
+    .sort((a,b)=>BOARD[a].price-BOARD[b].price);
+  if(!candidates.length) return false;
+  const i=candidates[0], value=BOARD[i].price/2;
+  ensureProp(s,i).mortgaged=true; p.money+=value;
+  addLog(s,`Para pagar a dívida, ${p.name} hipotecou ${BOARD[i].name} por ${money(value)}.`); return true;
+}
+function payDebt(s,payer,amount,creditorUid,reason){
+  amount=Math.max(0,Math.round(amount));
+  while(payer.money<amount && sellOneHouseAutomatically(s,payer)) {}
+  while(payer.money<amount && mortgageOneAutomatically(s,payer)) {}
+  const creditor=creditorUid ? playerByUid(s,creditorUid) : null;
+  if(payer.money>=amount){
+    payer.money-=amount; if(creditor && !creditor.bankrupt) creditor.money+=amount;
+    addLog(s,`${payer.name} pagou ${money(amount)} (${reason}).`); return true;
+  }
+  const remaining=Math.max(0,payer.money);
+  if(creditor && !creditor.bankrupt){
+    creditor.money+=remaining;
+    for(const i of ownedIndexes(s,payer.uid)) ensureProp(s,i).ownerUid=creditor.uid;
+    addLog(s,`${payer.name} faliu. O dinheiro e os bens restantes foram para ${creditor.name}.`);
+  } else {
+    for(const i of ownedIndexes(s,payer.uid)) delete s.properties[String(i)];
+    addLog(s,`${payer.name} faliu para o banco. As ruas voltaram a ficar livres.`);
+  }
+  payer.money=0; payer.bankrupt=true;
+  if(s.trade && [s.trade.fromUid,s.trade.toUid].includes(payer.uid)) s.trade=null;
+  checkWinner(s); return false;
+}
+function requireTurn(s,uid){
+  if(!s || s.status!=="playing") throw new Error("A partida não está em andamento.");
+  const p=currentPlayer(s);
+  if(!p || p.uid!==uid || p.bankrupt) throw new Error("Não é a sua vez.");
+  return p;
+}
+function applyRoll(s,uid,d1,d2,luckAmount){
+  const p=requireTurn(s,uid);
+  if(s.phase!=="roll") throw new Error("Os dados já foram jogados nesta vez.");
+  d1=Math.min(6,Math.max(1,Math.round(d1))); d2=Math.min(6,Math.max(1,Math.round(d2)));
+  s.dice=[d1,d2];
+  const destination=p.pos+d1+d2;
+  if(destination>=BOARD.length){ p.money+=PASS_START; addLog(s,`${p.name} passou pelo Início e recebeu ${money(PASS_START)}.`); }
+  p.pos=destination%BOARD.length;
+  const space=BOARD[p.pos];
+  addLog(s,`${p.name} tirou ${d1} + ${d2} e foi para ${space.name}.`);
+  s.phase="end";
+  if(space.type==="property"){
+    const state=prop(s,p.pos);
+    if(!state.ownerUid){
+      if(p.money>=space.price){ s.pendingBuy=p.pos; s.phase="decision"; }
+      else addLog(s,`${p.name} não tem dinheiro para comprar ${space.name}.`);
+    } else if(state.ownerUid!==p.uid && !state.mortgaged){
+      const owner=playerByUid(s,state.ownerUid);
+      if(owner && !owner.bankrupt) payDebt(s,p,rentFor(s,p.pos),owner.uid,`aluguel de ${space.name} para ${owner.name}`);
+    } else if(state.mortgaged) addLog(s,`${space.name} está hipotecada e não cobra aluguel.`);
+  } else if(space.type==="tax") payDebt(s,p,TAX,null,"imposto");
+  else if(space.type==="dividends"){ p.money+=DIVIDENDS; addLog(s,`${p.name} recebeu ${money(DIVIDENDS)} de dividendos.`); }
+  else if(space.type==="luck"){
+    const amount=Math.min(160,Math.max(-80,Math.round(Number(luckAmount||0)/10)*10));
+    if(amount>=0){ p.money+=amount; addLog(s,`Sorte: ${p.name} recebeu ${money(amount)}.`); }
+    else payDebt(s,p,-amount,null,"Sorte");
+  } else if(space.type==="goPrison"){
+    p.pos=6; payDebt(s,p,PRISON_FEE,null,"Vá para a Prisão");
+  }
+  if(p.bankrupt && s.status==="playing") advanceTurn(s);
+  return s;
+}
+function buyPending(s,uid){
+  const p=requireTurn(s,uid);
+  if(s.phase!=="decision" || s.pendingBuy===null) throw new Error("Não há rua aguardando compra.");
+  const i=s.pendingBuy;
+  if(prop(s,i).ownerUid) throw new Error("Essa rua já tem dono.");
+  if(p.money<BOARD[i].price) throw new Error("Dinheiro insuficiente.");
+  p.money-=BOARD[i].price; s.properties[String(i)]={ownerUid:uid,houses:0,mortgaged:false};
+  addLog(s,`${p.name} comprou ${BOARD[i].name} por ${money(BOARD[i].price)}.`);
+  s.pendingBuy=null; s.phase="end"; return s;
+}
+function declinePending(s,uid){
+  const p=requireTurn(s,uid);
+  if(s.phase!=="decision" || s.pendingBuy===null) throw new Error("Não há compra para recusar.");
+  addLog(s,`${p.name} não comprou ${BOARD[s.pendingBuy].name}.`);
+  s.pendingBuy=null; s.phase="end"; return s;
+}
+function endTurn(s,uid){
+  requireTurn(s,uid);
+  if(s.phase!=="end") throw new Error(s.phase==="decision" ? "Decida primeiro se vai comprar a rua." : "Jogue os dados antes de encerrar a vez.");
+  advanceTurn(s); return s;
+}
+function requireOwned(s,uid,index){
+  const p=requireTurn(s,uid);
+  if(BOARD[index]?.type!=="property" || prop(s,index).ownerUid!==uid) throw new Error("Essa rua não é sua.");
+  return p;
+}
+function buildHouse(s,uid,index){
+  const p=requireOwned(s,uid,index), state=ensureProp(s,index), group=groupIndexes(index);
+  if(!ownsGroup(s,uid,index)) throw new Error("Você precisa do grupo de cor completo.");
+  if(group.some(i=>prop(s,i).mortgaged)) throw new Error("Resgate as hipotecas do grupo antes de construir.");
+  if(state.houses>=5) throw new Error("Já há um hotel nessa rua.");
+  if(state.houses!==Math.min(...group.map(i=>prop(s,i).houses))) throw new Error("A construção precisa ser uniforme no grupo.");
+  const cost=BOARD[index].price/2;
+  if(p.money<cost) throw new Error("Dinheiro insuficiente para construir.");
+  p.money-=cost; state.houses++;
+  addLog(s,`${p.name} construiu ${state.houses===5?"um hotel":"uma casa"} em ${BOARD[index].name}.`); return s;
+}
+function sellHouse(s,uid,index){
+  const p=requireOwned(s,uid,index), state=ensureProp(s,index), group=groupIndexes(index);
+  if(!state.houses) throw new Error("Não há construção para vender.");
+  if(state.houses!==Math.max(...group.map(i=>prop(s,i).houses))) throw new Error("A venda precisa manter o grupo uniforme.");
+  state.houses--; p.money+=BOARD[index].price/4;
+  addLog(s,`${p.name} vendeu uma construção em ${BOARD[index].name}.`); return s;
+}
+function mortgageProperty(s,uid,index){
+  const p=requireOwned(s,uid,index), state=ensureProp(s,index);
+  if(state.mortgaged) throw new Error("A rua já está hipotecada.");
+  if(groupHasHouses(s,index)) throw new Error("Venda as construções do grupo antes de hipotecar.");
+  state.mortgaged=true; p.money+=BOARD[index].price/2;
+  addLog(s,`${p.name} hipotecou ${BOARD[index].name}.`); return s;
+}
+function redeemProperty(s,uid,index){
+  const p=requireOwned(s,uid,index), state=ensureProp(s,index);
+  if(!state.mortgaged) throw new Error("A rua não está hipotecada.");
+  const cost=Math.ceil(BOARD[index].price/2*1.1);
+  if(p.money<cost) throw new Error("Dinheiro insuficiente para resgatar.");
+  p.money-=cost; state.mortgaged=false;
+  addLog(s,`${p.name} resgatou ${BOARD[index].name} por ${money(cost)}.`); return s;
+}
+function tradeEligible(s,uid,index){
+  return BOARD[index]?.type==="property" && prop(s,index).ownerUid===uid && !groupHasHouses(s,index);
+}
+function validateTrade(s,t){
+  const from=playerByUid(s,t.fromUid), to=playerByUid(s,t.toUid);
+  if(!from||!to||from.uid===to.uid||from.bankrupt||to.bankrupt) throw new Error("Jogadores da troca inválidos.");
+  t.offerProps=[...new Set(t.offerProps.map(Number))]; t.requestProps=[...new Set(t.requestProps.map(Number))];
+  t.offerMoney=Math.max(0,Math.round(Number(t.offerMoney||0)));
+  t.requestMoney=Math.max(0,Math.round(Number(t.requestMoney||0)));
+  if(!t.offerProps.every(i=>tradeEligible(s,from.uid,i)) || !t.requestProps.every(i=>tradeEligible(s,to.uid,i)))
+    throw new Error("Alguma rua mudou de dono ou pertence a um grupo com construções.");
+  if(from.money<t.offerMoney || to.money<t.requestMoney) throw new Error("Um dos jogadores não tem o dinheiro da troca.");
+  if(!t.offerProps.length && !t.requestProps.length && !t.offerMoney && !t.requestMoney) throw new Error("A troca está vazia.");
+  return {from,to};
+}
+function proposeTrade(s,uid,draft){
+  if(!s||s.status!=="playing") throw new Error("A partida não está em andamento.");
+  if(s.trade) throw new Error("Já existe uma troca aguardando resposta.");
+  const t={fromUid:uid,toUid:draft.toUid,offerProps:draft.offerProps||[],requestProps:draft.requestProps||[],
+    offerMoney:draft.offerMoney||0,requestMoney:draft.requestMoney||0,createdAt:Date.now()};
+  const {from,to}=validateTrade(s,t); s.trade=t;
+  addLog(s,`${from.name} propôs uma troca a ${to.name}.`); return s;
+}
+function acceptTrade(s,uid){
+  if(!s?.trade || s.trade.toUid!==uid) throw new Error("Essa troca não foi feita para você.");
+  const t=clone(s.trade), {from,to}=validateTrade(s,t);
+  from.money+=t.requestMoney-t.offerMoney; to.money+=t.offerMoney-t.requestMoney;
+  t.offerProps.forEach(i=>ensureProp(s,i).ownerUid=to.uid);
+  t.requestProps.forEach(i=>ensureProp(s,i).ownerUid=from.uid);
+  s.trade=null; addLog(s,`${to.name} aceitou a troca com ${from.name}.`); return s;
+}
+function refuseTrade(s,uid){
+  if(!s?.trade || s.trade.toUid!==uid) throw new Error("Essa troca não foi feita para você.");
+  addLog(s,`${playerByUid(s,uid).name} recusou a troca.`); s.trade=null; return s;
+}
+function cancelTrade(s,uid){
+  if(!s?.trade || s.trade.fromUid!==uid) throw new Error("Só quem propôs pode cancelar.");
+  addLog(s,`${playerByUid(s,uid).name} cancelou a troca.`); s.trade=null; return s;
+}
+// === LÓGICA PURA: FIM ===
+
+const $ = id => document.getElementById(id);
+let dbApi=null, db=null, uid=null, game=null, voicePresence={}, selected=0, busy=false;
+let localStream=null, inVoice=false, muted=false;
+const peers=new Map();
+let lastDiceSignature="";
+let tradeDraft={toUid:"",offerProps:new Set(),requestProps:new Set(),offerMoney:0,requestMoney:0};
+
+function el(tag, className="", text=""){
+  const node=document.createElement(tag);
+  if(className) node.className=className;
+  if(text!=="") node.textContent=text;
+  return node;
+}
+function button(text, onClick, className=""){
+  const b=el("button",className,text); b.type="button"; b.disabled=busy;
+  b.addEventListener("click",()=>runAction(onClick)); return b;
+}
+function showError(error){
+  $("error").textContent=error ? (error.message || String(error)) : "";
+}
+async function runAction(fn){
+  if(busy) return; busy=true; showError(null); render();
+  try{ await fn(); }catch(e){ showError(e); }
+  finally{ busy=false; render(); }
+}
+function me(){ return game ? playerByUid(game,uid) : null; }
+function isConfigured(){
+  return Object.values(FIREBASE_CONFIG).every(v=>v && !String(v).includes("COLE_AQUI"))
+    && /^https:\/\//.test(FIREBASE_CONFIG.databaseURL);
+}
+async function mutate(fn){
+  if(!dbApi) throw new Error("Firebase ainda não configurado.");
+  let mutationError=null;
+  const result=await dbApi.runTransaction(dbApi.ref(db,`${GAME_PATH}/state`), current=>{
+    mutationError=null;
+    try{
+      const state=current ? normalizeState(current) : null;
+      const output=fn(state);
+      return output===undefined ? state : output;
+    }catch(e){ mutationError=e; return undefined; }
+  });
+  if(!result.committed) throw mutationError || new Error("A jogada mudou ao mesmo tempo. Tente de novo.");
+}
+
+const PHOTOS = window.BANCO_FOTOS || {};
+function buildingsEl(houses){
+  const box=el("div","buildings");
+  // cada construção é isométrica: frente + lateral + telhado
+  const building=kind=>{ const b=el("span",kind); b.append(el("i","b-side"),el("i","b-roof")); return b; };
+  if(houses===5) box.append(building("mini-hotel"));
+  else for(let n=0;n<houses;n++) box.append(building("mini-house"));
+  return box;
+}
+function pawnEl(player){
+  const t=el("span","token"); t.style.setProperty("--token",player.color); t.title=player.name;
+  t.append(el("i","pawn-base")); return t;
+}
+function deedCard(i){
+  const space=BOARD[i], p=game?prop(game,i):{ownerUid:null,houses:0,mortgaged:false};
+  const owner=p.ownerUid&&game?playerByUid(game,p.ownerUid):null;
+  const card=el("div","deed");
+  const photo=el("div","deed-photo"); photo.style.backgroundImage=`url("${PHOTOS[space.name]}")`;
+  photo.setAttribute("role","img"); photo.setAttribute("aria-label",`Foto de ${space.name}`);
+  const band=el("div","deed-band",`Título de posse • grupo ${space.group}`); band.style.background=space.color;
+  photo.append(band, el("div","deed-title",space.name), el("div","deed-price",money(space.price)));
+  if(p.houses) photo.append(buildingsEl(p.houses));
+  if(p.mortgaged) photo.append(el("span","mortgage-stamp","HIPOTECADA"));
+  const body=el("div","deed-body");
+  body.append(el("div","deed-owner", owner
+    ? `Dono: ${owner.name}${p.mortgaged?" • hipotecada":p.houses===5?" • hotel":p.houses?` • ${p.houses} casa(s)`:""}`
+    : "Livre — aguardando um dono"));
+  const table=el("div","rent-table");
+  const rows=[["Aluguel",baseRent(i)],["Grupo completo, sem construções",baseRent(i)*2],
+    ...HOUSE_RENT_MULTIPLIERS.map((m,n)=>[n===4?"Com hotel":`Com ${n+1} casa${n?"s":""}`,baseRent(i)*m])];
+  rows.forEach(([label,value])=>{
+    const row=el("div","rent-row"); row.append(el("span","",label),el("b","",money(value))); table.append(row);
+  });
+  body.append(table, el("p","deed-fine",
+    `Casa ou hotel: ${money(space.price/2)} • vender construção: ${money(space.price/4)} • hipoteca: ${money(space.price/2)} • resgate: ${money(Math.ceil(space.price/2*1.1))}.`));
+  card.append(photo,body);
+  return card;
+}
+function boardPosition(i){
+  if(i<=6) return [1,i+1];
+  if(i<=12) return [i-5,7];
+  if(i<=18) return [7,19-i];
+  return [25-i,1];
+}
+function renderBoard(){
+  const board=$("board"); board.replaceChildren();
+  BOARD.forEach((space,i)=>{
+    const [row,col]=boardPosition(i);
+    const cell=el("div","space"+(space.type!=="property"?" special":"")+(selected===i?" selected":"")+(game?.pendingBuy===i?" pending":"")+(game?.status==="playing"&&currentPlayer(game)?.pos===i?" active-space":""));
+    cell.style.gridRow=row; cell.style.gridColumn=col;
+    cell.tabIndex=0; cell.setAttribute("role","button"); cell.setAttribute("aria-label",space.name);
+    const choose=()=>{selected=i;render();};
+    cell.addEventListener("click",choose);
+    cell.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose();}});
+    const scene=el("div","scene"), plate=el("div","plate");
+    plate.append(el("div","space-name",space.name));
+    if(space.type==="property"){
+      const photo=el("div","photo"); photo.style.backgroundImage=`url("${PHOTOS[space.name]}")`; scene.append(photo);
+      const stripe=el("div","stripe"); stripe.style.background=space.color; cell.append(stripe);
+      const p=game ? prop(game,i) : {ownerUid:null,houses:0,mortgaged:false};
+      const owner=p.ownerUid && game ? playerByUid(game,p.ownerUid) : null;
+      plate.append(el("div","space-price",money(space.price)));
+      if(owner){
+        const ribbon=el("span","owner-ribbon",`● ${owner.name}`); ribbon.style.background=owner.color; scene.append(ribbon);
+      }
+      if(p.houses) scene.append(buildingsEl(p.houses));
+      if(p.mortgaged) scene.append(el("span","mortgage-stamp","HIPOTECADA"));
+    } else {
+      cell.dataset.kind=space.type;
+      scene.append(el("span","special-icon",space.icon||"★"));
+      const labels={start:"+ R$ 200",luck:"sorte/revés",tax:"- R$ 100",dividends:"+ R$ 100",goPrison:"paga R$ 50",prison:"só visita",free:"descanso"};
+      plate.append(el("div","space-price",labels[space.type]||""));
+    }
+    const tokens=el("div","tokens");
+    game?.players.filter(p=>p.pos===i && !p.bankrupt).forEach(p=>tokens.append(pawnEl(p)));
+    scene.append(tokens); cell.append(scene,plate); board.append(cell);
+  });
+
+  const center=el("div","center"); if(PHOTOS.__centro) center.style.backgroundImage=`url("${PHOTOS.__centro}")`;
+  const banner=el("div","title-banner");
+  banner.append(el("div","center-eyebrow","✦ Brasil ✦"), el("strong","","Banco Imobiliário"), el("div","ribbon"));
+  center.append(banner);
+  const luck=el("div","deck deck-luck");
+  luck.append(el("span","deck-icon","🍀"), el("span","","Sorte"));
+  const bank=el("div","deck deck-bank");
+  bank.append(el("span","deck-icon","🏦"), el("span","","Banco"));
+  center.append(luck,bank);
+  const fan=el("div","money-fan");
+  [["R$ 10","#c96f5a",-26],["R$ 50","#b98a4a",-13],["R$ 100","#7fae8e",0],["R$ 200","#7d94c4",13],["R$ 500","#b08ac0",26]]
+    .forEach(([label,color,deg],n)=>{
+      const note=el("span","note",label);
+      note.style.background=`linear-gradient(135deg,${color},#efe3c2 58%,${color})`;
+      // cada nota um plano acima da anterior, como dinheiro de verdade na mesa
+      note.style.transform=`translateX(-50%) translateZ(${n*2.5}px) rotate(${deg}deg)`;
+      fan.append(note);
+    });
+  center.append(fan);
+  const tray=el("div","dice-tray");
+  const diceBox=el("div","dice");
+  const signature=game?.dice?.length ? `${game.current}:${game.dice.join("-")}:${game.log?.[0]||""}` : "";
+  if(signature && signature!==lastDiceSignature){ diceBox.classList.add("rolling"); lastDiceSignature=signature; }
+  const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  // cubo de verdade: faces opostas somam 7, como um dado físico
+  const sides={1:[2,3],2:[1,3],3:[1,5],4:[1,2],5:[1,3],6:[2,4]}; // topo -> [frente, direita]
+  (game?.dice?.length ? game.dice : [5,2]).forEach(raw=>{
+    const value=pips[raw] ? raw : 5;
+    const die=el("span","die"); die.setAttribute("role","img"); die.setAttribute("aria-label",`Dado ${value}`);
+    const [front,right]=sides[value];
+    [["top",value],["front",front],["back",7-front],["right",right],["left",7-right]].forEach(([name,n])=>{
+      const face=el("span",`die-face face-${name}`); face.setAttribute("aria-hidden","true");
+      for(let k=0;k<9;k++) face.append(el("i",pips[n].includes(k)?"on":""));
+      die.append(face);
+    });
+    diceBox.append(die);
+  });
+  tray.append(diceBox, el("div","turn-badge",game?.status==="playing" ? `🎲 Vez de ${currentPlayer(game)?.name||""}` :
+    game?.status==="finished" ? "🏆 Partida encerrada" : "⏳ Sala de espera"));
+  center.append(tray);
+  board.append(center);
+}
+function renderPlayers(){
+  const box=$("players"); box.replaceChildren();
+  if(!game?.players.length){ box.append(el("p","muted","Ninguém entrou ainda.")); return; }
+  game.players.forEach((p,i)=>{
+    const current=game.status==="playing"&&game.current===i;
+    const card=el("div","player"+(current?" current":"")+(p.bankrupt?" bankrupt":""));
+    card.style.setProperty("--token",p.color);
+    const head=el("div","player-head");
+    head.append(pawnEl(p), el("span","player-name",p.name+(voicePresence[p.uid]?" 🎙️":"")+(p.uid===uid?" (você)":"")));
+    card.append(head);
+    card.append(el("div","player-money",p.bankrupt?"Falido":money(p.money)));
+    card.append(el("div","player-where",p.bankrupt?"Fora da partida":`📍 ${BOARD[p.pos].name}`));
+    const chips=el("div","prop-chips");
+    ownedIndexes(game,p.uid).forEach(index=>{
+      const chip=el("span","prop-chip"+(prop(game,index).mortgaged?" mortgaged":""));
+      chip.style.background=BOARD[index].color; chip.title=BOARD[index].name; chips.append(chip);
+    });
+    card.append(chips);
+    if(current) card.append(el("span","pill turn","🎲 jogando agora"));
+    else if(p.uid===game.hostUid) card.append(el("span","pill","anfitrião"));
+    box.append(card);
+  });
+}
+function renderControls(){
+  const box=$("controlsCard"); box.replaceChildren(el("h2","","Partida"));
+  if(!isConfigured()){ box.append(el("p","muted","Configure o Firebase para liberar a sala multiplayer.")); return; }
+  if(!uid){ box.append(el("p","muted","Conectando anonimamente…")); return; }
+  if(!game){ box.append(el("p","","A sala ainda não existe. Entre com seu nome para criá-la.")); return; }
+  const mine=me(), row=el("div","row");
+  if(game.status==="lobby"){
+    box.append(el("p","state-banner",`Sala de espera: ${game.players.length} de 4 jogadores.`));
+    if(mine){
+      const start=button("Começar partida",()=>mutate(s=>startGame(s,uid)),"primary");
+      start.disabled=busy||game.players.length<2; row.append(start);
+      row.append(button("Sair da sala",()=>mutate(s=>leaveLobby(s,uid))));
+      if(game.players.length<2) box.append(el("p","muted small","Compartilhe este mesmo link e aguarde pelo menos mais uma pessoa."));
+    }
+  } else if(game.status==="finished"){
+    const winner=playerByUid(game,game.winnerUid);
+    box.append(el("p","state-banner",winner?`🏆 ${winner.name} venceu!`:"Partida encerrada."));
+    if(mine) row.append(button("Preparar nova partida",()=>mutate(s=>resetGame(s,uid)),"primary"));
+  } else {
+    const current=currentPlayer(game);
+    box.append(el("p","state-banner",mine ? (current?.uid===uid?"É a sua vez.":`Vez de ${current?.name||""}.`) : "Você está assistindo, pois não entrou antes do início."));
+    if(current?.uid===uid && !mine.bankrupt){
+      if(game.phase==="roll") row.append(button("🎲 Jogar dados",()=>{
+        const d1=1+Math.floor(Math.random()*6), d2=1+Math.floor(Math.random()*6);
+        const luck=(-8+Math.floor(Math.random()*25))*10; // -80 a +160
+        return mutate(s=>applyRoll(s,uid,d1,d2,luck));
+      },"primary"));
+      if(game.phase==="decision" && game.pendingBuy!==null){
+        const i=game.pendingBuy;
+        box.append(el("p","state-banner buy",`🔑 ${BOARD[i].name} está livre por ${money(BOARD[i].price)}. Vai levar o título de posse?`));
+        box.append(deedCard(i));
+        row.append(button("Comprar rua",()=>mutate(s=>buyPending(s,uid)),"primary"));
+        row.append(button("Não comprar",()=>mutate(s=>declinePending(s,uid))));
+      }
+      if(game.phase==="end") row.append(button("Encerrar vez",()=>mutate(s=>endTurn(s,uid)),"primary"));
+    }
+  }
+  if(mine && game.hostUid===uid && game.status==="playing"){
+    row.append(button("Reiniciar sala",async()=>{
+      if(confirm("Reiniciar agora apaga o andamento desta partida. Continuar?")) await mutate(s=>resetGame(s,uid));
+    },"danger"));
+  }
+  box.append(row);
+}
+function renderDetails(){
+  const box=$("detailsCard"), space=BOARD[selected];
+  box.replaceChildren(el("h2","",space.type==="property" ? "Título de posse" : space.name));
+  if(space.type!=="property"){
+    const texts={start:"🏁 Receba R$ 200 ao passar ou parar aqui.",luck:"🍀 Sorte ou revés: valor aleatório entre -R$ 80 e +R$ 160.",
+      tax:"🧾 Pague R$ 100 ao banco.",dividends:"💰 Receba R$ 100 de dividendos.",prison:"🔒 Apenas visita, sem custo.",
+      free:"🌴 Parada livre: nada acontece, só descanso.",goPrison:"🚓 Vá para a Prisão e pague R$ 50."};
+    box.append(el("p","state-banner",texts[space.type]||"")); return;
+  }
+  box.append(deedCard(selected));
+  box.append(el("p","muted small","Toque em qualquer casa do tabuleiro para ver a carta dela."));
+}
+function renderProperties(){
+  const box=$("propertiesCard"); box.replaceChildren(el("h2","","Suas ruas"));
+  const mine=me();
+  if(!mine){ box.append(el("p","muted","Entre na sala para administrar ruas.")); return; }
+  const indexes=ownedIndexes(game,uid);
+  if(!indexes.length){ box.append(el("p","muted","Você ainda não tem ruas.")); return; }
+  box.append(el("p","muted small","Construir, vender, hipotecar e resgatar só na sua vez. Construção exige grupo completo, sem hipoteca no grupo, e precisa ser uniforme."));
+  indexes.forEach(i=>{
+    const p=prop(game,i), card=el("div","property"), row=el("div","row"), main=el("div","property-main");
+    const thumb=el("div","property-thumb");
+    thumb.style.backgroundImage=`url("${PHOTOS[BOARD[i].name]}")`; thumb.style.setProperty("--group",BOARD[i].color);
+    if(p.houses) thumb.append(buildingsEl(p.houses));
+    if(p.mortgaged) thumb.append(el("span","mortgage-stamp","HIPOTECADA"));
+    card.append(thumb,main);
+    main.append(el("strong","",BOARD[i].name));
+    main.append(el("div","muted small",`${p.mortgaged?"Hipotecada":`Aluguel atual ${money(rentFor(game,i))}`} • ${p.houses===5?"hotel":p.houses+" casa(s)"}`));
+    if(game.status==="playing" && currentPlayer(game)?.uid===uid){
+      if(!p.mortgaged) row.append(button(p.houses===4?"Construir hotel":"Construir casa",()=>mutate(s=>buildHouse(s,uid,i))));
+      if(p.houses) row.append(button("Vender construção",()=>mutate(s=>sellHouse(s,uid,i))));
+      row.append(p.mortgaged
+        ? button("Resgatar hipoteca",()=>mutate(s=>redeemProperty(s,uid,i)))
+        : button("Hipotecar",()=>mutate(s=>mortgageProperty(s,uid,i))));
+    }
+    main.append(row); box.append(card);
+  });
+}
+function namesOf(indexes){ return indexes.length ? indexes.map(i=>BOARD[i].name).join(", ") : "nenhuma rua"; }
+function renderTrade(){
+  const box=$("tradeCard"); box.replaceChildren(el("h2","","Troca"));
+  const mine=me();
+  if(!game || game.status!=="playing" || !mine){ box.append(el("p","muted","As trocas ficam disponíveis durante a partida para os jogadores.")); return; }
+  if(game.trade){
+    const t=game.trade, from=playerByUid(game,t.fromUid), to=playerByUid(game,t.toUid), row=el("div","row");
+    box.append(el("p","",`${from?.name} oferece ${namesOf(t.offerProps)} + ${money(t.offerMoney)} para ${to?.name}, em troca de ${namesOf(t.requestProps)} + ${money(t.requestMoney)}.`));
+    if(t.toUid===uid){
+      row.append(button("Aceitar troca",()=>mutate(s=>acceptTrade(s,uid)),"primary"));
+      row.append(button("Recusar",()=>mutate(s=>refuseTrade(s,uid))));
+    }
+    if(t.fromUid===uid) row.append(button("Cancelar proposta",()=>mutate(s=>cancelTrade(s,uid))));
+    box.append(row); return;
+  }
+  if(mine.bankrupt){ box.append(el("p","muted","Jogador falido não participa de trocas.")); return; }
+  const partners=game.players.filter(p=>p.uid!==uid&&!p.bankrupt);
+  if(!partners.some(p=>p.uid===tradeDraft.toUid)){ tradeDraft.toUid=partners[0]?.uid||""; tradeDraft.requestProps.clear(); }
+  const label=el("label","","Parceiro"); const select=el("select");
+  partners.forEach(p=>{const o=el("option","",p.name);o.value=p.uid;o.selected=p.uid===tradeDraft.toUid;select.append(o);});
+  select.addEventListener("change",()=>{tradeDraft.toUid=select.value;tradeDraft.requestProps.clear();render();});
+  box.append(label,select);
+  const addChecks=(title,ownerUid,set)=>{
+    box.append(el("h3","",title)); const checks=el("div","checks");
+    const indexes=ownedIndexes(game,ownerUid).filter(i=>tradeEligible(game,ownerUid,i));
+    if(!indexes.length) checks.append(el("span","muted small","Nenhuma rua elegível (grupos com construções ficam fora)."));
+    indexes.forEach(i=>{
+      const l=el("label"), c=document.createElement("input");
+      c.type="checkbox"; c.checked=set.has(i);
+      c.addEventListener("change",()=>c.checked?set.add(i):set.delete(i));
+      l.append(c,document.createTextNode(`${BOARD[i].name}${prop(game,i).mortgaged?" (hipotecada)":""}`)); checks.append(l);
+    });
+    box.append(checks);
+  };
+  addChecks("Ruas que você oferece",uid,tradeDraft.offerProps);
+  if(tradeDraft.toUid) addChecks("Ruas que você pede",tradeDraft.toUid,tradeDraft.requestProps);
+  const addMoney=(title,key)=>{
+    box.append(el("label","",title)); const input=document.createElement("input");
+    input.type="number"; input.min="0"; input.step="10"; input.value=tradeDraft[key];
+    input.addEventListener("input",()=>tradeDraft[key]=Math.max(0,Number(input.value||0))); box.append(input);
+  };
+  addMoney("Dinheiro que você oferece (R$)","offerMoney");
+  addMoney("Dinheiro que você pede (R$)","requestMoney");
+  box.append(el("p"),button("Propor troca",async()=>{
+    await mutate(s=>proposeTrade(s,uid,{toUid:tradeDraft.toUid,offerProps:[...tradeDraft.offerProps],
+      requestProps:[...tradeDraft.requestProps],offerMoney:tradeDraft.offerMoney,requestMoney:tradeDraft.requestMoney}));
+    tradeDraft.offerProps.clear(); tradeDraft.requestProps.clear(); tradeDraft.offerMoney=0; tradeDraft.requestMoney=0;
+  },"primary"));
+}
+function renderVoice(){
+  const box=$("voiceCard"); box.replaceChildren(el("h2","","Voz ao vivo"));
+  const mine=me(), row=el("div","row");
+  if(!mine){ box.append(el("p","muted","A voz é para os jogadores da sala.")); return; }
+  box.append(el("p","muted small","Conexão direta entre os celulares, só com STUN gratuito. Algumas redes podem bloquear a voz sem um servidor TURN."));
+  if(!inVoice) row.append(button("🎙️ Entrar na voz",joinVoice,"primary"));
+  else {
+    row.append(button(muted?"Desmutar":"Mutar",toggleMute));
+    row.append(button("Sair da voz",leaveVoice));
+    row.append(el("span","pill",muted?"microfone mutado":"microfone aberto"));
+  }
+  box.append(row);
+}
+function render(){
+  $("configWarning").classList.toggle("hidden",isConfigured());
+  const canJoin=isConfigured()&&uid&&!me()&&(!game||game.status==="lobby");
+  $("joinCard").classList.toggle("hidden",!canJoin);
+  $("status").textContent=!isConfigured() ? "Código pronto, aguardando a configuração gratuita do Firebase."
+    : !uid ? "Conectando…" : game?.status==="playing" && !me() ? "Conectado como espectador."
+    : "Conectado em tempo real.";
+  renderBoard(); renderControls(); renderPlayers(); renderVoice(); renderDetails(); renderProperties(); renderTrade();
+  const log=$("log"); log.replaceChildren();
+  (game?.log||[]).forEach(message=>log.append(el("li","",message)));
+  if(!game?.log?.length) log.append(el("li","muted","Nada aconteceu ainda."));
+}
+
+// Voz WebRTC em malha. O Firebase guarda apenas presença e sinalização.
+const RTC_CONFIG={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
+async function sendSignal(toUid,type,payload){
+  const ref=dbApi.push(dbApi.ref(db,`${GAME_PATH}/voice/signals/${toUid}`));
+  await dbApi.set(ref,{from:uid,type,payload:JSON.stringify(payload||{}),createdAt:Date.now()});
+}
+function ensurePeer(otherUid){
+  if(peers.has(otherUid)) return peers.get(otherUid);
+  const pc=new RTCPeerConnection(RTC_CONFIG);
+  const entry={pc,candidates:[],audio:document.createElement("audio")};
+  entry.audio.autoplay=true; entry.audio.playsInline=true; $("remoteAudio").append(entry.audio);
+  localStream?.getTracks().forEach(track=>pc.addTrack(track,localStream));
+  pc.addEventListener("track",e=>{entry.audio.srcObject=e.streams[0];entry.audio.play().catch(()=>{});});
+  pc.addEventListener("icecandidate",e=>{if(e.candidate) sendSignal(otherUid,"candidate",e.candidate.toJSON()).catch(()=>{});});
+  pc.addEventListener("connectionstatechange",()=>{
+    if(["failed","closed"].includes(pc.connectionState)) closePeer(otherUid);
+  });
+  peers.set(otherUid,entry); return entry;
+}
+function closePeer(otherUid){
+  const entry=peers.get(otherUid); if(!entry) return;
+  entry.pc.close(); entry.audio.remove(); peers.delete(otherUid);
+}
+async function callPeer(otherUid){
+  const {pc}=ensurePeer(otherUid);
+  if(pc.signalingState!=="stable" || pc.localDescription) return;
+  const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
+  await sendSignal(otherUid,"offer",pc.localDescription);
+}
+async function syncVoicePeers(){
+  if(!inVoice || !game) return;
+  const present=game.players.map(p=>p.uid).filter(id=>id!==uid&&voicePresence[id]);
+  [...peers.keys()].filter(id=>!present.includes(id)).forEach(closePeer);
+  for(const id of present){
+    ensurePeer(id);
+    if(uid<id) callPeer(id).catch(e=>showError(e));
+  }
+}
+async function handleSignal(signal){
+  if(!inVoice || !signal?.from || signal.from===uid) return;
+  let payload={}; try{payload=JSON.parse(signal.payload||"{}");}catch{return;}
+  if(signal.type==="bye"){ closePeer(signal.from); return; }
+  const entry=ensurePeer(signal.from), pc=entry.pc;
+  if(signal.type==="offer"){
+    await pc.setRemoteDescription(payload);
+    for(const c of entry.candidates.splice(0)) await pc.addIceCandidate(c).catch(()=>{});
+    const answer=await pc.createAnswer(); await pc.setLocalDescription(answer);
+    await sendSignal(signal.from,"answer",pc.localDescription);
+  } else if(signal.type==="answer"){
+    if(pc.signalingState!=="stable") await pc.setRemoteDescription(payload);
+    for(const c of entry.candidates.splice(0)) await pc.addIceCandidate(c).catch(()=>{});
+  } else if(signal.type==="candidate"){
+    if(pc.remoteDescription) await pc.addIceCandidate(payload).catch(()=>{});
+    else entry.candidates.push(payload);
+  }
+}
+async function joinVoice(){
+  if(!navigator.mediaDevices?.getUserMedia) throw new Error("Este navegador não oferece acesso ao microfone.");
+  try{
+    localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+  }catch(e){
+    throw new Error("Microfone bloqueado. Permita o microfone nas configurações do navegador para este site e tente de novo.");
+  }
+  inVoice=true; muted=false;
+  const presenceRef=dbApi.ref(db,`${GAME_PATH}/voice/presence/${uid}`);
+  dbApi.onDisconnect(presenceRef).remove();
+  await dbApi.set(presenceRef,{muted:false,at:Date.now()});
+  await syncVoicePeers();
+}
+async function toggleMute(){
+  muted=!muted;
+  localStream?.getAudioTracks().forEach(t=>t.enabled=!muted);
+  await dbApi.set(dbApi.ref(db,`${GAME_PATH}/voice/presence/${uid}`),{muted,at:Date.now()});
+}
+async function leaveVoice(){
+  const others=[...peers.keys()];
+  inVoice=false;
+  await Promise.allSettled(others.map(id=>sendSignal(id,"bye",{})));
+  others.forEach(closePeer);
+  localStream?.getTracks().forEach(t=>t.stop()); localStream=null; muted=false;
+  if(dbApi&&uid) await dbApi.remove(dbApi.ref(db,`${GAME_PATH}/voice/presence/${uid}`));
+}
+window.addEventListener("beforeunload",()=>{
+  // onDisconnect limpa a presença; aqui só soltamos mídia e pares locais.
+  [...peers.keys()].forEach(closePeer);
+  localStream?.getTracks().forEach(t=>t.stop());
+});
+
+async function init(){
+  render();
+  if(!isConfigured()) return;
+  try{
+    const [{initializeApp},{getAuth,signInAnonymously,onAuthStateChanged},database]=await Promise.all([
+      import("https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js")
+    ]);
+    dbApi=database;
+    const app=initializeApp(FIREBASE_CONFIG), auth=getAuth(app);
+    db=dbApi.getDatabase(app);
+    const credential=await new Promise((resolve,reject)=>{
+      const stop=onAuthStateChanged(auth,user=>{
+        if(user){stop();resolve(user);}
+      },reject);
+      signInAnonymously(auth).catch(reject);
+    });
+    uid=credential.uid;
+    dbApi.onValue(dbApi.ref(db,`${GAME_PATH}/state`),snap=>{
+      game=normalizeState(snap.val()); render(); syncVoicePeers();
+    },e=>showError(new Error("Não consegui ler a partida. Confira as regras do Firebase. "+e.message)));
+    dbApi.onValue(dbApi.ref(db,`${GAME_PATH}/voice/presence`),snap=>{
+      voicePresence=snap.val()||{}; render(); syncVoicePeers();
+    });
+    dbApi.onChildAdded(dbApi.ref(db,`${GAME_PATH}/voice/signals/${uid}`),async snap=>{
+      const signal=snap.val();
+      await dbApi.remove(snap.ref).catch(()=>{});
+      handleSignal(signal).catch(e=>showError(e));
+    });
+    render();
+  }catch(e){
+    showError(new Error("Falha ao conectar ao Firebase. Confira a configuração, o login anônimo e o domínio autorizado. "+(e.message||e)));
+  }
+}
+$("joinButton").addEventListener("click",()=>runAction(()=>mutate(s=>joinGame(s,uid,$("nameInput").value))));
+$("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter") $("joinButton").click();});
+
+// Paralaxe sutil só com mouse/trackpad: a mesa inclina poucos graus
+// atrás do ponteiro. No toque e com prefers-reduced-motion, fica parada.
+if(matchMedia("(pointer:fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const wrap=$("boardWrap");
+  wrap.addEventListener("pointermove",e=>{
+    const r=wrap.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    wrap.style.setProperty("--par-y",`${(x*5).toFixed(2)}deg`);
+    wrap.style.setProperty("--par-x",`${(-y*4).toFixed(2)}deg`);
+  });
+  wrap.addEventListener("pointerleave",()=>{
+    wrap.style.setProperty("--par-y","0deg"); wrap.style.setProperty("--par-x","0deg");
+  });
+}
+init();
+</script>
+</body>
+</html>

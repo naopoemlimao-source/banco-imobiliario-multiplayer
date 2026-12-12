@@ -1,0 +1,57 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "games": {
+      "main": {
+        "state": {
+          ".read": "auth != null",
+          ".validate": "!newData.exists() || (newData.hasChildren(['version', 'status', 'players', 'current', 'phase']) && newData.child('version').val() == 1 && (newData.child('status').val() == 'lobby' || newData.child('status').val() == 'playing' || newData.child('status').val() == 'finished') && newData.child('current').isNumber() && newData.child('current').val() >= 0 && newData.child('current').val() <= 3 && (newData.child('phase').val() == 'roll' || newData.child('phase').val() == 'decision' || newData.child('phase').val() == 'end'))",
+          ".write": "auth != null"
+        },
+        "voice": {
+          "presence": {
+            "$uid": {
+              ".validate": "!newData.exists() || (newData.hasChildren(['muted', 'at']) && newData.child('muted').isBoolean() && newData.child('at').isNumber())",
+              ".write": "auth != null && auth.uid === $uid",
+              "muted": {
+                ".validate": "newData.isBoolean()"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            ".read": "auth != null"
+          },
+          "signals": {
+            "$to": {
+              "$signal": {
+                ".validate": "!newData.exists() || (newData.hasChildren(['from', 'type', 'payload', 'createdAt']) && newData.child('from').isString() && (newData.child('type').val() == 'offer' || newData.child('type').val() == 'answer' || newData.child('type').val() == 'candidate' || newData.child('type').val() == 'bye') && newData.child('payload').isString() && newData.child('payload').val().length <= 30000 && newData.child('createdAt').isNumber())",
+                ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('from').val() === auth.uid && auth.uid !== $to) || (data.exists() && !newData.exists() && auth.uid === $to))",
+                "from": {
+                  ".validate": "newData.isString()"
+                },
+                "type": {
+                  ".validate": "newData.isString()"
+                },
+                "payload": {
+                  ".validate": "newData.isString()"
+                },
+                "createdAt": {
+                  ".validate": "newData.isNumber()"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              ".read": "auth != null && auth.uid === $to"
+            }
+          }
+        }
+      }
+    }
+  }
+}
