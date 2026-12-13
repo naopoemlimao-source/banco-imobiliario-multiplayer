@@ -2,64 +2,284 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#06231a">
   <title>Banco Imobiliário Multiplayer</title>
   <style>
+    /* ===== PALCO IMERSIVO =====
+       O jogo é uma cena só, em tela cheia: a baía do Rio desfocada ao
+       fundo, luz quente sobre a mesa e o tabuleiro retrato como herói,
+       de borda a borda. Jogadores viram HUD de vidro, a jogada vira um
+       botão grande e todo o resto sobe em gavetas — nada de página
+       longa de cartões. Ambiente premium coerente no claro e no escuro:
+       o modo claro só levanta a luz da sala. */
     :root{
       color-scheme:light dark;
-      --bg:#2a1c10; --surface:#fff8e9; --surface2:#f3e6c8; --text:#241a0e;
-      --muted:#6f6046; --border:#cdb27c; --accent:#076b4a; --accent2:#0d9a68; --accent-text:#fff;
-      --gold:#c69312; --gold2:#f4d67c; --danger:#b42318; --warning:#fff0c2;
-      --shadow:0 16px 38px rgba(0,0,0,.35); --ivory:#fff6dc; --ink:#211708;
+      --tilt:13deg;
+      --ivory:#fff6dc; --ink:#211708; --gold:#d4aa3c; --gold2:#f4d67c;
+      --accent:#0d9a68; --danger:#ff9a8a; --muted:#cdbb93; --border:rgba(244,214,124,.34);
+      --glass:linear-gradient(180deg,rgba(20,58,44,.78),rgba(6,26,19,.86));
+      --room:.56; /* quanto a foto do fundo escurece */
     }
-    @media (prefers-color-scheme:dark){
-      :root{--bg:#140d07;--surface:#251a10;--surface2:#332416;--text:#f6ead0;--muted:#c9b48d;
-        --border:#5d4726;--accent:#15b57d;--accent2:#0d8a5f;--gold:#e0ae2e;--gold2:#f7dd8e;
-        --danger:#ff9a8a;--warning:#3d3217;--shadow:0 18px 44px rgba(0,0,0,.55)}
-    }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;
-      background:
-        radial-gradient(ellipse at 50% -8%,rgba(255,205,110,.34),transparent 55%),
-        repeating-linear-gradient(93deg,rgba(0,0,0,.16) 0 2px,transparent 2px 46px,rgba(255,220,170,.05) 46px 48px,transparent 48px 92px),
-        repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px),
-        linear-gradient(165deg,#5a3a1e,var(--bg) 46%,#1c1108)}
-    main{width:min(100%,720px);margin:auto;padding:8px 6px 42px}
-    .topbar{display:flex;align-items:center;gap:10px;padding:2px 6px 8px;color:#f7e7c3}
-    .topbar .coin{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;font-weight:900;color:#5b3d00;
-      background:radial-gradient(circle at 35% 30%,#fff0ae,#eec34d 45%,#a97608 82%,#7c5603);border:2px solid #f7dd8e;box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 0 0 3px rgba(124,86,3,.35)}
-    h1{font-family:Georgia,"Times New Roman",serif;font-size:1.28rem;letter-spacing:-.02em;line-height:1;margin:0;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-    h1 small{display:block;font-family:system-ui,sans-serif;font-size:.56rem;font-weight:900;letter-spacing:.3em;color:var(--gold2);margin-top:3px}
-    #status{margin:0 0 0 auto;text-align:right;font-size:.72rem;font-weight:700;color:#e8d5a8;max-width:46%}
-    h2{font-family:Georgia,"Times New Roman",serif;font-size:1.22rem;margin:0 0 11px}
-    h3{font-size:1rem;margin:14px 0 8px}
-    p{line-height:1.5}.muted{color:var(--muted)}.small{font-size:.88rem}
-    .card{position:relative;border:1px solid var(--border);border-radius:18px;padding:15px;margin:12px 2px;box-shadow:var(--shadow);animation:fadeUp .35s ease both;
-      background:
-        repeating-linear-gradient(0deg,rgba(120,90,40,.035) 0 1px,transparent 1px 3px),
-        linear-gradient(180deg,var(--surface),var(--surface2))}
-    .card::before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--gold) 34%,transparent);border-radius:14px;pointer-events:none}
-    .warning{background:var(--warning)}
+    @media (prefers-color-scheme:dark){:root{--room:.72}}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%}
+    body{margin:0;color:var(--ivory);overflow:hidden;overscroll-behavior:none;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:#04120d}
     .hidden{display:none!important}
+    .muted{color:var(--muted)} .small{font-size:.88rem}
+    p{line-height:1.5}
+    h2{font-family:Georgia,"Times New Roman",serif;font-size:1.3rem;margin:0}
+    h3{font-size:.98rem;margin:16px 0 8px}
     .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    .grow{flex:1}.error{color:#ffb3a6;font-weight:700;padding:0 6px}
     button,input,select{font:inherit}
-    button{border:1px solid #8a6a2f;background:linear-gradient(180deg,#fff3d2,#e4cd94);color:#33230a;border-radius:12px;padding:11px 14px;font-weight:900;cursor:pointer;
-      box-shadow:0 4px 0 #7c5c1d,0 7px 14px rgba(0,0,0,.22),inset 0 1px 0 #fffbe9;transition:transform .13s ease,box-shadow .13s ease,filter .13s ease}
-    @media (prefers-color-scheme:dark){button{background:linear-gradient(180deg,#4a3719,#37270f);color:#f7e7c3}}
-    button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.05)}
+    button{border:1px solid #8a6a2f;background:linear-gradient(180deg,#fff3d2,#e4cd94);color:#33230a;
+      border-radius:13px;padding:11px 14px;font-weight:900;cursor:pointer;
+      box-shadow:0 4px 0 #7c5c1d,0 8px 16px rgba(0,0,0,.35),inset 0 1px 0 #fffbe9;
+      transition:transform .13s ease,box-shadow .13s ease,filter .13s ease}
+    button:hover:not(:disabled){filter:brightness(1.06)}
     button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #7c5c1d}
-    button.primary{background:linear-gradient(180deg,#12a874,#065f3f);color:#fff;border-color:#043d29;box-shadow:0 4px 0 #032e1f,0 8px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}
-    button.danger{color:var(--danger)} button:disabled{opacity:.45;cursor:not-allowed}
-    input,select{width:100%;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:11px 12px}
+    button.primary{background:linear-gradient(180deg,#16bd82,#065f3f 78%);color:#fff;border-color:#043d29;
+      box-shadow:0 4px 0 #032e1f,0 10px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.55)}
+    button.danger{background:linear-gradient(180deg,#5a2018,#3a130d);color:#ffb3a6;border-color:#8a3a2c;box-shadow:0 4px 0 #200a06}
+    button:disabled{opacity:.42;cursor:not-allowed}
+    input,select{width:100%;border:1.5px solid var(--border);background:rgba(4,18,13,.72);color:var(--ivory);
+      border-radius:13px;padding:12px 13px;box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
+    input::placeholder{color:#9d8c66}
     input:focus,select:focus,button:focus-visible,.space:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
-    label{display:block;font-weight:700;margin:10px 0 5px}
-    .state-banner{border:1.5px solid var(--gold);border-radius:13px;padding:11px 13px;font-weight:900;
-      background:repeating-linear-gradient(-45deg,rgba(198,147,18,.08) 0 8px,transparent 8px 16px),linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface2));
-      box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--surface) 70%,transparent)}
-    .state-banner.buy{box-shadow:0 0 0 2px rgba(198,147,18,.35),0 8px 20px rgba(120,85,0,.2)}
+    label{display:block;font-weight:750;margin:12px 0 5px}
+    .state-banner{border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;font-weight:850;
+      background:linear-gradient(135deg,rgba(13,154,104,.22),rgba(4,18,13,.5))}
+
+    /* a sala: Rio desfocado, mesa de feltro, luz e vinheta */
+    #bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#06231a}
+    #bgPhoto{position:absolute;inset:-6%;background-size:cover;background-position:50% 32%;
+      filter:blur(13px) sepia(.16) saturate(1.4) brightness(calc(1.04 - var(--room)))}
+    #bg::before{content:"";position:absolute;inset:0;
+      background:
+        radial-gradient(ellipse 120% 52% at 50% -6%,rgba(255,214,140,.42),transparent 60%),
+        linear-gradient(180deg,rgba(3,34,26,.62),rgba(3,34,26,.28) 30%,rgba(2,20,15,.42) 66%,rgba(2,12,9,.88))}
+    /* mesa: feltro verde com aro de madeira sob o tabuleiro */
+    #bg::after{content:"";position:absolute;left:50%;top:50%;width:196vmin;aspect-ratio:1.5;filter:blur(7px);
+      transform:translate(-50%,-50%);border-radius:50%;
+      background:
+        radial-gradient(ellipse at 50% 42%,rgba(255,224,158,.20),transparent 46%),
+        radial-gradient(ellipse at 50% 50%,#0d5c3e 0 58%,#073d2a 72%,#4a2d12 76%,#2e1a09 82%,transparent 83%);
+      box-shadow:inset 0 0 90px rgba(0,0,0,.65);opacity:.86}
+    #vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
+      background:radial-gradient(ellipse 92% 78% at 50% 46%,transparent 58%,rgba(0,0,0,.52) 100%)}
+
+    #app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;
+      align-items:center;padding:max(6px,env(safe-area-inset-top)) 0 max(6px,env(safe-area-inset-bottom))}
+
+    /* marca mínima no topo */
+    #hudTop{flex:0 0 auto;width:min(100%,620px);height:30px;padding:0 14px;
+      display:flex;align-items:center;gap:8px}
+    #hudTop .coin{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+      font-family:Georgia,serif;font-weight:900;font-size:.6rem;color:#5b3d00;
+      background:radial-gradient(circle at 35% 30%,#fff0ae,#eec34d 45%,#a97608 82%,#7c5603);
+      border:1.5px solid #f7dd8e;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 0 0 2px rgba(124,86,3,.35)}
+    #hudTop h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:.82rem;font-weight:900;
+      letter-spacing:.16em;text-transform:uppercase;color:#f7e7c3;text-shadow:0 2px 8px rgba(0,0,0,.8);white-space:nowrap}
+    #hudTop h1 span{color:var(--gold2)}
+    #status{margin:0 0 0 auto;display:flex;align-items:center;gap:6px;font-size:.64rem;font-weight:800;
+      letter-spacing:.06em;color:#d8c69c;text-shadow:0 1px 6px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden}
+    #status::before{content:"";width:7px;height:7px;border-radius:50%;background:#2fe08f;
+      box-shadow:0 0 9px #2fe08f;flex:0 0 auto}
+    #status.off::before{background:#e8b23a;box-shadow:0 0 9px #e8b23a}
+
+    /* HUD dos jogadores: vidro escuro, quem joga acende em dourado */
+    #hudPlayers{flex:0 0 auto;width:min(100%,620px);padding:5px 8px 2px;display:flex;gap:6px}
+    .hud-player{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;
+      padding:6px 7px 6px 5px;border-radius:16px;text-align:left;color:var(--ivory);cursor:pointer;
+      background:var(--glass);border:1px solid rgba(244,214,124,.26);
+      box-shadow:0 8px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,240,200,.22);
+      backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+      transition:transform .25s cubic-bezier(.2,1.3,.35,1),box-shadow .25s ease,border-color .25s ease}
+    .hud-player::before{content:"";position:absolute;left:10px;right:10px;top:0;height:3px;border-radius:0 0 4px 4px;
+      background:var(--token,#888);box-shadow:0 2px 7px var(--token,#888)}
+    .hud-player.current{border-color:#ffd83d;transform:translateY(3px) scale(1.035);z-index:2;
+      background:linear-gradient(180deg,rgba(38,92,68,.92),rgba(8,38,27,.94));
+      box-shadow:0 12px 26px rgba(0,0,0,.55),0 0 0 1.5px rgba(255,216,61,.75),0 0 24px rgba(255,200,60,.45),inset 0 1px 0 rgba(255,240,200,.4)}
+    .hud-player.bankrupt{filter:grayscale(.9);opacity:.5}
+    .hud-avatar{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:end center;overflow:hidden;
+      background:radial-gradient(circle at 38% 26%,rgba(255,246,210,.95),rgba(214,182,116,.9) 62%,rgba(120,90,40,.95));
+      border:1.5px solid rgba(255,240,190,.85);box-shadow:inset 0 -5px 8px rgba(90,65,20,.5),0 3px 7px rgba(0,0,0,.45)}
+    .hud-avatar .token{width:15px;height:21px;margin-bottom:2px;animation:none}
+    .hud-meta{min-width:0;line-height:1.08}
+    .hud-name{display:block;font-size:.70rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      text-shadow:0 1px 5px rgba(0,0,0,.8)}
+    .hud-money{display:block;font-family:Georgia,serif;font-size:clamp(.74rem,3.5vw,.92rem);letter-spacing:-.03em;font-weight:950;color:#ffe49a;
+      white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+    .hud-voice{position:absolute;right:5px;top:4px;font-size:.58rem;filter:drop-shadow(0 1px 3px #000)}
+
+    /* o tabuleiro ocupa tudo o que sobra */
+    #boardStage{flex:1 1 auto;min-height:0;width:100%;display:grid;place-items:center;position:relative}
+
+    /* jogada principal + dock */
+    #actionBar{flex:0 0 auto;width:min(100%,620px);height:72px;padding:4px 10px 2px;
+      display:flex;align-items:center;justify-content:center;gap:10px;position:relative;z-index:5}
+    .cta{position:relative;overflow:hidden;border-radius:999px;padding:15px 30px;font-size:1.08rem;
+      letter-spacing:.01em;border:1.5px solid #f4d67c;color:#fff8e2;
+      background:linear-gradient(180deg,#1cc98c,#078052 55%,#045c37);
+      box-shadow:0 5px 0 #032e1f,0 16px 32px rgba(0,0,0,.55),0 0 26px rgba(20,190,130,.35),
+        inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 0 0 2.5px rgba(4,60,40,.55);
+      text-shadow:0 2px 6px rgba(0,0,0,.55);animation:ctaIn .45s cubic-bezier(.18,1.35,.32,1) both}
+    .cta::after{content:"";position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.5) 48%,transparent 62%);
+      transform:translateX(-120%);animation:ctaShine 3.2s ease-in-out infinite}
+    .cta:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #032e1f,0 8px 18px rgba(0,0,0,.5)}
+    .cta.gold{background:linear-gradient(180deg,#ffe89a,#e8b93a 52%,#a97608);color:#4a3200;border-color:#fff0ae;
+      box-shadow:0 5px 0 #6d4c03,0 16px 32px rgba(0,0,0,.55),0 0 30px rgba(244,200,60,.5),inset 0 1.5px 0 #fffbe9;
+      text-shadow:0 1px 0 rgba(255,248,210,.8)}
+    .cta-ghost{border-radius:999px;padding:13px 20px;color:#f0e0b8;border:1.5px solid rgba(244,214,124,.5);
+      background:rgba(4,20,14,.72);box-shadow:0 10px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,240,200,.25);
+      backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    .cta-deed{flex:0 0 auto;width:50px;height:50px;padding:0;border-radius:50%;font-size:1.15rem}
+    #actionBar button{white-space:nowrap}
+    #actionBar:has(.cta-deed){gap:8px}
+    #actionBar:has(.cta-deed) .cta{padding:14px 19px;font-size:1rem}
+    #actionBar:has(.cta-deed) .cta-ghost:not(.cta-deed){padding:12px 14px;font-size:.9rem}
+    .cta-deed{width:46px;height:46px}
+    .hud-player.mine .hud-name{color:#ffe49a}
+    .seat-q{font-family:Georgia,serif;font-size:1.2rem;font-weight:950;color:#d8c69c;place-self:center}
+    .turn-pill{display:flex;align-items:center;gap:10px;max-width:100%;padding:9px 20px 9px 10px;border-radius:999px;
+      background:var(--glass);border:1px solid rgba(244,214,124,.35);
+      box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,200,.25);
+      backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);animation:ctaIn .4s ease both}
+    .turn-pill .hud-avatar{width:36px;height:36px}
+    .turn-pill b{display:block;font-size:.95rem;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .turn-pill small{display:block;font-size:.7rem;font-weight:750;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .turn-pill .pulse{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--token,#ffd83d);
+      box-shadow:0 0 12px var(--token,#ffd83d);animation:pulse 1.4s ease-in-out infinite}
+    @keyframes ctaIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+    @keyframes ctaShine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+    @keyframes pulse{50%{opacity:.3;transform:scale(.72)}}
+
+    #dock{flex:0 0 auto;width:min(100%,620px);padding:5px 10px 3px;display:flex;gap:4px;position:relative;z-index:5}
+    .dock-btn{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;
+      padding:6px 2px 5px;border:0;border-radius:16px;background:none;color:#e8d5a8;box-shadow:none;
+      font-size:.62rem;font-weight:850;letter-spacing:.05em;text-shadow:0 1px 6px rgba(0,0,0,.95)}
+    .dock-btn .dock-icon{display:grid;place-items:center;width:42px;height:32px;border-radius:12px;font-size:1.08rem;
+      background:var(--glass);border:1px solid rgba(244,214,124,.3);
+      box-shadow:0 8px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,240,200,.28);
+      backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .15s ease}
+    .dock-btn:active .dock-icon{transform:scale(.9)}
+    .dock-btn .badge{position:absolute;top:1px;right:calc(50% - 27px);min-width:17px;height:17px;padding:0 4px;
+      display:grid;place-items:center;border-radius:999px;background:linear-gradient(180deg,#ff6a55,#c81e12);
+      color:#fff;font-size:.62rem;font-weight:950;border:1.5px solid #ffe2da;box-shadow:0 4px 10px rgba(0,0,0,.55);
+      animation:pulse 1.2s ease-in-out infinite}
+    .dock-btn.live .dock-icon{border-color:#2fe08f;box-shadow:0 8px 16px rgba(0,0,0,.45),0 0 14px rgba(47,224,143,.55)}
+
+    /* aviso de troca flutuando sobre a mesa */
+    #tradeToast{position:fixed;z-index:8;left:50%;bottom:calc(142px + env(safe-area-inset-bottom));
+      transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);
+      padding:9px 10px 9px 16px;border-radius:999px;color:#fff6dc;font-size:.84rem;font-weight:850;
+      background:linear-gradient(180deg,rgba(90,64,10,.94),rgba(46,32,4,.96));border:1.5px solid #ffd83d;
+      box-shadow:0 16px 34px rgba(0,0,0,.65),0 0 24px rgba(255,200,60,.4);animation:ctaIn .45s cubic-bezier(.18,1.35,.32,1) both}
+    #tradeToast button{padding:7px 15px;border-radius:999px}
+    #error{position:fixed;z-index:40;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);
+      width:max-content;max-width:calc(100vw - 28px);margin:0;padding:12px 18px;border-radius:16px;cursor:pointer;
+      background:linear-gradient(180deg,rgba(96,28,18,.97),rgba(58,15,9,.97));color:#ffd9d2;font-weight:800;
+      border:1.5px solid rgba(255,170,150,.65);box-shadow:0 18px 38px rgba(0,0,0,.7);text-align:center}
+    #error:empty{display:none}
+
+    /* ===== GAVETAS ===== */
+    #sheetWrap{position:fixed;inset:0;z-index:20}
+    #sheetBackdrop{position:absolute;inset:0;background:rgba(1,8,6,.58);
+      backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fadeIn .25s ease both}
+    #sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,620px);
+      max-height:min(88dvh,820px);display:flex;flex-direction:column;color:var(--ivory);
+      border:1.5px solid rgba(244,214,124,.5);border-bottom:0;border-radius:28px 28px 0 0;
+      background:
+        radial-gradient(ellipse 120% 40% at 50% 0%,rgba(255,214,140,.16),transparent 60%),
+        linear-gradient(180deg,#14402f,#071f15 34%,#04150e);
+      box-shadow:0 -24px 60px rgba(0,0,0,.75),inset 0 1.5px 0 rgba(255,240,200,.45);
+      animation:sheetUp .42s cubic-bezier(.2,1.18,.32,1) both}
+    @keyframes sheetUp{from{transform:translate(-50%,104%)}to{transform:translate(-50%,0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .sheet-handle{flex:0 0 auto;width:46px;height:5px;margin:9px auto 2px;border-radius:99px;background:rgba(244,214,124,.55)}
+    .sheet-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:7px 20px 10px}
+    .sheet-head h2{letter-spacing:-.01em;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+    .sheet-head h2::after{content:"";display:block;width:44px;height:3px;margin-top:4px;border-radius:99px;
+      background:linear-gradient(90deg,var(--gold2),transparent)}
+    #sheetClose{margin-left:auto;flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:50%;
+      display:grid;place-items:center;font-size:1.1rem;color:#f0e0b8;
+      background:rgba(4,18,13,.7);border:1.5px solid rgba(244,214,124,.5);box-shadow:0 6px 14px rgba(0,0,0,.45)}
+    #sheetBody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+      padding:2px 20px calc(26px + env(safe-area-inset-bottom))}
+    #sheetBody .credits{text-align:left;margin:18px 0 0;font-size:.8rem;color:var(--muted)}
+    #sheetBody .credits a{color:var(--gold2);font-weight:850}
+    .menu-status{font-size:.84rem;color:var(--muted);font-weight:750}
+    .rules-list{margin:8px 0;padding:0;list-style:none;display:grid;gap:7px}
+    .rules-list li{padding:9px 13px;border-radius:12px;background:rgba(4,18,13,.55);
+      border:1px solid rgba(244,214,124,.2);font-size:.88rem;line-height:1.42}
+
+    /* ===== SALA / ENTRADA CINEMATOGRÁFICA ===== */
+    body[data-mode="lobby"] #hudTop,body[data-mode="lobby"] #hudPlayers,
+    body[data-mode="lobby"] #actionBar,body[data-mode="lobby"] #dock{display:none}
+    #lobby{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;pointer-events:none;
+      background:linear-gradient(180deg,rgba(2,14,10,.72),transparent 34%,transparent 52%,rgba(2,12,9,.66) 78%,rgba(1,9,7,.92))}
+    .lobby-title{flex:0 0 auto;text-align:center;padding:max(30px,calc(env(safe-area-inset-top) + 22px)) 18px 0;
+      animation:ctaIn .7s cubic-bezier(.18,1.2,.32,1) both}
+    .lobby-eyebrow{font-size:.68rem;font-weight:950;letter-spacing:.46em;color:var(--gold2);
+      text-shadow:0 2px 10px rgba(0,0,0,.9)}
+    .lobby-title h1{margin:6px 0 0;font-family:Georgia,"Times New Roman",serif;font-weight:950;
+      font-size:clamp(2.5rem,12.5vw,4.4rem);line-height:.9;letter-spacing:-.02em;text-transform:uppercase;
+      color:#fff3cf;text-shadow:0 3px 0 rgba(138,100,8,.85),0 10px 34px rgba(0,0,0,.85)}
+    .lobby-title h1 span{display:block;font-size:.62em;letter-spacing:.1em;
+      background:linear-gradient(180deg,#fff0ae,#e8b93a 58%,#9a6d05);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      filter:drop-shadow(0 4px 12px rgba(0,0,0,.75))}
+    .lobby-rule{display:flex;align-items:center;gap:10px;width:min(72%,330px);margin:13px auto 0;
+      color:var(--gold2);font-size:.7rem}
+    .lobby-rule::before,.lobby-rule::after{content:"";flex:1;height:1.5px;
+      background:linear-gradient(90deg,transparent,var(--gold2))}
+    .lobby-rule::after{background:linear-gradient(90deg,var(--gold2),transparent)}
+    .lobby-tag{margin:9px 0 0;font-size:.86rem;font-weight:750;letter-spacing:.08em;color:#e8d5a8;
+      text-shadow:0 2px 10px rgba(0,0,0,.95)}
+    .lobby-spacer{flex:1}
+    #lobbyPanel{pointer-events:auto;flex:0 0 auto;width:min(100%,620px);margin:0 auto;
+      max-height:62dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+      padding:18px 20px calc(20px + env(safe-area-inset-bottom));
+      border:1.5px solid rgba(244,214,124,.5);border-bottom:0;border-radius:30px 30px 0 0;
+      background:
+        radial-gradient(ellipse 120% 46% at 50% 0%,rgba(255,214,140,.18),transparent 60%),
+        linear-gradient(180deg,rgba(20,64,47,.93),rgba(5,24,17,.97) 42%);
+      box-shadow:0 -26px 64px rgba(0,0,0,.8),inset 0 1.5px 0 rgba(255,240,200,.5);
+      backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+      animation:panelUp .6s .08s cubic-bezier(.2,1.15,.32,1) both}
+    @keyframes panelUp{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+    .seats{display:flex;gap:8px;margin:2px 0 14px}
+    .seat{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;
+      padding:10px 4px 8px;border-radius:18px;text-align:center;
+      background:rgba(4,18,13,.6);border:1.5px solid rgba(244,214,124,.28);
+      box-shadow:inset 0 1px 0 rgba(255,240,200,.18),0 8px 18px rgba(0,0,0,.4)}
+    .seat.filled{border-color:var(--token,#f4d67c);box-shadow:0 0 16px color-mix(in srgb,var(--token) 45%,transparent),0 8px 18px rgba(0,0,0,.4);
+      animation:ctaIn .5s cubic-bezier(.18,1.35,.32,1) both}
+    .seat .hud-avatar{width:44px;height:44px}
+    .seat .hud-avatar .token{width:21px;height:30px}
+    .seat.empty .hud-avatar{filter:grayscale(1) brightness(.55);border-style:dashed}
+    .seat-name{max-width:100%;font-size:.74rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .seat small{font-size:.6rem;font-weight:800;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+    .join-row{display:flex;gap:9px}
+    .join-row input{flex:1;min-width:0;font-size:1.05rem;font-weight:750;padding:15px 16px;border-radius:999px}
+    .join-row .cta{flex:0 0 auto;padding:14px 26px}
+    .lobby-cta{display:flex;flex-direction:column;align-items:center;gap:11px}
+    .lobby-cta .cta{width:min(100%,360px);padding:17px 30px;font-size:1.14rem}
+    .lobby-links{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:13px}
+    .link-btn{background:none;border:0;box-shadow:none;color:#d8c69c;font-size:.8rem;font-weight:850;
+      padding:7px 11px;border-radius:999px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+    .link-btn:hover{color:var(--gold2)}
+    .lobby-hint{text-align:center;color:var(--muted);font-size:.84rem;margin:11px 6px 0}
+    .lobby-hint b{color:#ffe49a}
+    #configWarning{border:1.5px solid rgba(255,216,61,.6);border-radius:16px;padding:13px 15px;
+      background:rgba(70,52,6,.55);margin-bottom:12px}
+    #configWarning h2{font-size:1.05rem;margin-bottom:6px}
+    #configWarning p{margin:0;font-size:.86rem}
+    code{overflow-wrap:anywhere}
 
     /* ===== TABULEIRO FÍSICO ===== */
     #boardWrap{width:min(100%,680px);margin:2px auto 14px;padding:clamp(6px,2vw,13px);border-radius:20px;position:relative;
@@ -219,7 +439,7 @@
        espesso inclinado sobre a mesa, as casas têm relevo, peões e
        construções ficam de pé (contra-rotação), os dados são cubos com
        cinco faces e cartas/notas/título têm camadas de verdade.
-       Inclinação moderada (26°) e perspectiva longa para o fundo
+       Inclinação moderada e perspectiva longa para o fundo
        continuar legível e os toques continuarem precisos no celular. */
     body{overflow-x:clip}
     #boardWrap{background:none;box-shadow:none;padding:4px 0 10px;margin:-6px auto 4px;
@@ -269,7 +489,7 @@
 
     /* construções isométricas: frente, lateral e telhado */
     .buildings{transform-style:preserve-3d}
-    #board .buildings{transform:translateZ(8px) rotateX(-26deg);transform-origin:50% 100%;gap:1.5px}
+    #board .buildings{transform:translateZ(8px) rotateX(calc(var(--tilt)*-1));transform-origin:50% 100%;gap:1.5px}
     .mini-house{width:clamp(8px,2.4vw,12px);height:clamp(6.5px,2vw,10px);z-index:1}
     .mini-house::before{z-index:2}
     .b-side{position:absolute;left:100%;top:0;width:40%;height:100%;transform:skewY(-38deg);transform-origin:0 50%;
@@ -370,9 +590,9 @@
     .deed .mini-hotel{width:40px;height:32px}
     .player{box-shadow:5px 10px 18px rgba(0,0,0,.3),inset 0 0 0 3px rgba(255,255,255,.65)}
     @keyframes tokenHop3d{
-      0%{transform:translateZ(34px) rotateX(-26deg) scale(.86)}
-      55%{transform:translateZ(2px) rotateX(-26deg) scale(1.06,.92)}
-      100%{transform:translateZ(6px) rotateX(-26deg)}}
+      0%{transform:translateZ(34px) rotateX(calc(var(--tilt)*-1)) scale(.86)}
+      55%{transform:translateZ(2px) rotateX(calc(var(--tilt)*-1)) scale(1.06,.92)}
+      100%{transform:translateZ(6px) rotateX(calc(var(--tilt)*-1))}}
     @keyframes diceRoll3d{
       0%{transform:translateZ(84px) rotateX(-170deg) rotateY(130deg) rotateZ(0deg)}
       42%{transform:translateZ(14px) rotateX(38deg) rotateY(-46deg) rotateZ(calc(var(--yaw) + 24deg))}
@@ -497,54 +717,159 @@
       100%{opacity:1;transform:none}}
     @keyframes sirenRed{0%,49%{opacity:.95}50%,100%{opacity:.08}}
     @keyframes sirenBlue{0%,49%{opacity:.08}50%,100%{opacity:.95}}
-    @media(max-width:370px){
-      main{padding-left:3px;padding-right:3px}h1{font-size:1.02rem;white-space:nowrap}h1 small{letter-spacing:.18em}#status{font-size:.62rem}.topbar .coin{width:30px;height:30px}#boardWrap{padding:5px;border-radius:15px}
-      .space-name{font-size:.4rem}.space-price{font-size:.38rem}
-      .plate{margin:1px;padding:1.5px 0 2px}
-      .special-icon{width:22px;font-size:.9rem}
-      .token{width:10px;height:15px}
-      .dice-tray{bottom:4%}
+
+    /* ===== ENQUADRAMENTO DO HERÓI =====
+       Tabuleiro retrato (casas em formato de carta, como jogo de
+       celular), quase de borda a borda e centrado na tela; a largura
+       nasce da altura que sobra, então a partida cabe numa tela só em
+       390×844 e 360×740, sem rolagem. Inclinação menor que a antiga:
+       o fundo continua grande e legível, sem virar trapézio. */
+    #boardWrap{--bw:min(94.5vw,calc((100dvh - 234px)*.68),640px);
+      width:var(--bw);margin:0;padding:0;position:relative;
+      perspective:1500px;perspective-origin:50% 42%}
+    body[data-mode="lobby"] #boardWrap{--bw:min(92vw,calc((100dvh - 150px)*.68),620px);
+      transform:translateY(3dvh)}
+    body[data-mode="lobby"] .title-banner{display:none}
+    body[data-mode="lobby"] .deck{top:40%}
+    #boardWrap::before{left:3%;right:0;top:9%;bottom:-2.5%;
+      clip-path:polygon(3.5% 0,96.5% 0,100% 100%,0 100%);filter:blur(16px);
+      background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.85))}
+    #boardWrap::after{inset:-30px -10px 0;
+      background:radial-gradient(ellipse at 50% 0%,rgba(255,228,170,.22),transparent 55%)}
+    #board{width:100%;aspect-ratio:.68;gap:1.5px;padding:clamp(6px,1.9vw,13px);border-radius:17px;
+      transform:rotateX(calc(var(--tilt) + var(--par-x,0deg))) rotateY(calc(-2.5deg + var(--par-y,0deg)))}
+    .space{border-radius:5px}
+    .stripe{flex-basis:9px}
+    .plate{margin:1.5px;padding:3px 0 3.5px;border-radius:4px}
+    .space-name{font-size:clamp(.34rem,1.42vw,.66rem);letter-spacing:-.06em}
+    .stage-bars{opacity:.62}
+    .space-price{font-size:clamp(.42rem,1.68vw,.7rem);margin-top:1px}
+    .owner-ribbon{font-size:clamp(.42rem,1.8vw,.68rem);padding:1.5px 5px 1.5px 3px}
+    .special-icon{width:clamp(24px,8vw,44px);font-size:clamp(1.05rem,5.6vw,2.1rem)}
+    #board .token{width:clamp(16px,4.8vw,26px);height:clamp(22px,6.4vw,34px)}
+    .mini-house{width:clamp(9px,2.7vw,14px);height:clamp(7.5px,2.3vw,12px)}
+    .mini-hotel{width:clamp(17px,5.4vw,28px);height:clamp(14px,4.4vw,23px)}
+
+    /* centro alto: placa, baralhos, notas e bandeja com ar entre eles */
+    .title-banner{left:9%;right:9%;top:3.5%;padding:4% 3% 5%}
+    .title-banner strong{font-size:clamp(1rem,5.5vw,2.05rem)}
+    .deck{width:25.5%;top:32%;bottom:auto;border-radius:9px}
+    .deck-luck{left:7%}
+    .deck-bank{right:7%}
+    .deck .deck-icon{font-size:clamp(1.2rem,6vw,2.2rem)}
+    .money-fan{bottom:23.5%;width:62%;height:9%}
+    .dice-tray{bottom:3.5%;width:72%;gap:8px}
+    .die{--die:clamp(38px,11.5vw,64px)}
+    .turn-badge{font-size:clamp(.66rem,2.8vw,.92rem);padding:5px 14px}
+
+    /* cena central maior, de pé diante de quem joga */
+    .stage{inset:2.6%;border-radius:16px;transform:translateZ(42px) rotateX(calc(var(--tilt)*-1))}
+    .stage-title{font-size:clamp(1.5rem,7.6vw,3rem)}
+    .stage-kicker{font-size:clamp(.54rem,2.5vw,.78rem)}
+    .stage-effect{font-size:clamp(.66rem,3vw,.95rem)}
+    .stage-caption{padding:34% 7.5% 7%}
+    #board .stage .token{width:clamp(32px,9.5vw,56px);height:clamp(44px,13vw,76px)}
+    #board .stage-turn .token,#board .stage-winner .token{width:clamp(50px,14.5vw,84px);height:clamp(68px,19.5vw,112px)}
+    .stage-big-icon{font-size:clamp(4.6rem,21vw,8.5rem)}
+    @keyframes stageIn{
+      0%{opacity:0;transform:translateZ(6px) rotateX(20deg) translateY(20%) scale(.76)}
+      62%{opacity:1;transform:translateZ(64px) rotateX(calc(var(--tilt)*-1 - 4deg)) translateY(-2%) scale(1.035)}
+      100%{opacity:1;transform:translateZ(42px) rotateX(calc(var(--tilt)*-1)) translateY(0) scale(1)}}
+
+    .police-svg{left:-9%;top:12%;width:118%;height:47%}
+    .stage-police .stage-pawn{bottom:34%}
+    .stage-art{padding-bottom:32%}
+    /* peças das gavetas no ambiente escuro */
+    #players{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:10px}
+    .checks label{background:rgba(4,18,13,.6);border-color:rgba(244,214,124,.25)}
+    .log{max-height:none;overflow:visible}
+    .log li{background:rgba(4,18,13,.58);border-left-color:var(--gold)}
+    .log li:first-child{border-left-color:#2fe08f;background:rgba(13,90,62,.4)}
+    .deed{margin:8px auto 14px}
+    .property .muted{color:#6f5a33}
+    .property button{padding:8px 11px;font-size:.82rem;border-radius:10px}
+
+    @media (max-width:370px){
+      #hudTop h1{font-size:.72rem;letter-spacing:.11em}
+      #status{font-size:.58rem}
+      .hud-avatar{width:30px;height:30px}
+      .hud-name{font-size:.66rem}.hud-money{font-size:.84rem}
+      .cta{padding:14px 24px;font-size:1.02rem}
+      .dock-btn{font-size:.58rem}
     }
-    @media(min-width:640px){main{padding:16px 14px 48px}.card{padding:19px}.deed-photo{height:205px}}
+    @media (max-height:640px){
+      #hudTop{display:none}
+      #boardWrap{--bw:min(94.5vw,calc((100dvh - 200px)*.68),640px)}
+    }
+    @media (min-width:760px){
+      .deed-photo{height:205px}
+      #bg::after{top:50%}
+    }
     @media (prefers-reduced-motion:reduce){
       *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.001ms!important}
     }
   </style>
 </head>
 <body>
-<main>
-  <header class="topbar">
+<div id="bg" aria-hidden="true"><div id="bgPhoto"></div></div>
+<div id="vignette" aria-hidden="true"></div>
+
+<main id="app">
+  <header id="hudTop">
     <span class="coin" aria-hidden="true">R$</span>
-    <h1>Banco Imobiliário<small>BRASIL • MULTIPLAYER</small></h1>
+    <h1>Banco <span>Imobiliário</span></h1>
     <p id="status">Carregando…</p>
   </header>
 
-  <section class="card warning hidden" id="configWarning">
-    <h2>Falta configurar o Firebase</h2>
-    <p>Este arquivo ainda está com placeholders. Siga o <code>README.md</code>, crie o projeto gratuito no plano Spark e cole a configuração pública do seu app da Web em <code>FIREBASE_CONFIG</code>, no topo do script deste <code>index.html</code>.</p>
+  <nav id="hudPlayers" aria-label="Jogadores"></nav>
+
+  <section id="boardStage">
+    <div id="boardWrap"><div id="board" aria-label="Tabuleiro"></div></div>
   </section>
 
-  <section class="card hidden" id="joinCard">
-    <h2>Entrar na sala</h2>
-    <p class="muted small" id="joinHint">Digite seu nome. A partida aceita de 2 a 4 jogadores.</p>
-    <label for="nameInput">Seu nome</label>
-    <div class="row">
-      <input class="grow" id="nameInput" maxlength="24" autocomplete="nickname" placeholder="Ex.: Caio">
-      <button class="primary" id="joinButton">Entrar</button>
-    </div>
-  </section>
-
-  <div id="boardWrap"><div id="board" aria-label="Tabuleiro"></div></div>
-  <section class="card" id="controlsCard"></section>
-  <section class="card"><h2>Jogadores</h2><div id="players"></div></section>
-  <section class="card" id="voiceCard"></section>
-  <section class="card" id="detailsCard"></section>
-  <section class="card" id="propertiesCard"></section>
-  <section class="card" id="tradeCard"></section>
-  <section class="card"><h2>Histórico</h2><ol class="log" id="log"></ol></section>
-  <p class="error" id="error" role="alert"></p>
-  <p class="credits">Fotos reais de licença livre dos lugares do tabuleiro. <a href="CREDITOS.md">Créditos e licenças das fotos</a></p>
+  <div id="actionBar"></div>
+  <nav id="dock" aria-label="Painéis do jogo"></nav>
 </main>
+
+<section id="lobby" class="hidden" aria-label="Sala de espera">
+  <div class="lobby-title">
+    <div class="lobby-eyebrow">✦ &nbsp;Brasil&nbsp; ✦</div>
+    <h1>Banco<span>Imobiliário</span></h1>
+    <div class="lobby-rule" aria-hidden="true">◆</div>
+    <p class="lobby-tag">O Brasil inteiro na sua mesa</p>
+  </div>
+  <div class="lobby-spacer"></div>
+  <div id="lobbyPanel">
+    <section class="hidden" id="configWarning">
+      <h2>Falta configurar o Firebase</h2>
+      <p>Este arquivo ainda está com placeholders. Siga o <code>README.md</code>, crie o projeto gratuito no plano Spark e cole a configuração pública do seu app da Web em <code>FIREBASE_CONFIG</code>, no topo do script deste <code>index.html</code>.</p>
+    </section>
+    <div id="lobbySeats"></div>
+    <section class="hidden" id="joinCard">
+      <div class="join-row">
+        <input id="nameInput" maxlength="24" autocomplete="nickname" placeholder="Seu nome" aria-label="Seu nome">
+        <button class="cta gold" id="joinButton">Entrar</button>
+      </div>
+    </section>
+    <div id="lobbyActions"></div>
+  </div>
+</section>
+
+<div id="tradeToast" class="hidden" role="status"></div>
+
+<div id="sheetWrap" class="hidden">
+  <div id="sheetBackdrop"></div>
+  <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 id="sheetTitle"></h2>
+      <button id="sheetClose" type="button" aria-label="Fechar painel">×</button>
+    </header>
+    <div id="sheetBody"></div>
+  </section>
+</div>
+
+<p id="error" role="alert" title="Toque para fechar"></p>
 <div id="remoteAudio" aria-hidden="true"></div>
 
 <script src="fotos.js"></script>
@@ -925,6 +1250,7 @@ async function mutate(fn){
 }
 
 const PHOTOS = window.BANCO_FOTOS || {};
+if(PHOTOS.__centro) $("bgPhoto").style.backgroundImage=`url("${PHOTOS.__centro}")`;
 function buildingsEl(houses){
   const box=el("div","buildings");
   // cada construção é isométrica: frente + lateral + telhado
@@ -1082,9 +1408,11 @@ function activeStageEvent(){
     if(delay) stageSeen.timers.push(setTimeout(()=>{
       if(stageSeen.signature===event.signature){ stageSeen.ready=true; render(); }
     },delay));
-    if(!event.persistent) stageSeen.timers.push(setTimeout(()=>{
+    // A vez é anunciada e sai de cena: o centro volta a ser a mesa
+    // com baralhos e dados, e a jogada continua no botão grande.
+    if(event.kind!=="winner") stageSeen.timers.push(setTimeout(()=>{
       if(stageSeen.signature===event.signature){ stageSeen.dismissed=true; render(); }
-    },delay+5600));
+    },delay+(event.kind==="turn" ? 3600 : 5600)));
   }
   if(stageSeen.dismissed || !stageSeen.ready) return null;
   event.isNew=!stageSeen.animated;
@@ -1198,7 +1526,7 @@ function stageEl(event){
   effect.append(el("span","",event.detail));
   caption.append(el("div","stage-kicker",event.kicker),el("strong","stage-title",event.title),effect);
   stage.append(caption);
-  if(!event.persistent){
+  if(event.kind!=="winner"){
     const close=el("button","stage-close","×"); close.type="button";
     close.setAttribute("aria-label","Fechar animação");
     close.addEventListener("click",e=>{
@@ -1216,7 +1544,7 @@ function renderBoard(){
     const cell=el("div","space"+(space.type!=="property"?" special":"")+(selected===i?" selected":"")+(game?.pendingBuy===i?" pending":"")+(game?.status==="playing"&&currentPlayer(game)?.pos===i?" active-space":""));
     cell.style.gridRow=row; cell.style.gridColumn=col;
     cell.tabIndex=0; cell.setAttribute("role","button"); cell.setAttribute("aria-label",space.name);
-    const choose=()=>{selected=i;render();};
+    const choose=()=>{selected=i; openSheet("details");};
     cell.addEventListener("click",choose);
     cell.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose();}});
     const scene=el("div","scene"), plate=el("div","plate");
@@ -1290,9 +1618,176 @@ function renderBoard(){
   center.append(tray);
   board.append(center);
 }
-function renderPlayers(){
-  const box=$("players"); box.replaceChildren();
+/* ===== HUD, JOGADA, DOCK E GAVETAS =====
+   A tela é o tabuleiro. Jogadores vivem no HUD de vidro, a jogada da
+   vez é um botão grande sobre a mesa e todo o resto — título de
+   posse, ruas, trocas, voz, histórico, jogadores e menu — sobe numa
+   gaveta pelo dock. Nenhuma regra muda aqui: são as mesmas ações,
+   transações e textos, só com outra casa. */
+let openPanel=null, panelJustOpened=false;
+function uiButton(text, onClick, className=""){
+  const b=el("button",className,text); b.type="button";
+  b.addEventListener("click",onClick); return b;
+}
+function openSheet(name){ openPanel=name; panelJustOpened=true; render(); }
+function closeSheet(){ openPanel=null; render(); }
+$("sheetClose").addEventListener("click",closeSheet);
+$("sheetBackdrop").addEventListener("click",closeSheet);
+$("error").addEventListener("click",()=>showError(null));
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && openPanel) closeSheet(); });
+
+function avatarEl(player){
+  const box=el("span","hud-avatar");
+  box.append(player ? pawnEl(player) : el("span","seat-q","?"));
+  return box;
+}
+function statusFull(){
+  return !isConfigured() ? "Código pronto, aguardando a configuração gratuita do Firebase."
+    : !uid ? "Conectando…" : game?.status==="playing" && !me() ? "Conectado como espectador."
+    : "Conectado em tempo real.";
+}
+function inLobby(){ return !isConfigured() || !uid || !game || game.status==="lobby"; }
+
+function renderHud(){
+  const box=$("hudPlayers"); box.replaceChildren();
+  (game?.players||[]).forEach((p,i)=>{
+    const current=game.status==="playing" && game.current===i;
+    const card=uiButton("",()=>openSheet("players"),
+      "hud-player"+(current?" current":"")+(p.uid===uid?" mine":"")+(p.bankrupt?" bankrupt":""));
+    card.style.setProperty("--token",p.color);
+    card.setAttribute("aria-label",
+      `${p.name}${p.uid===uid?", você":""}: ${p.bankrupt?"falido":money(p.money)}, em ${BOARD[p.pos].name}${current?", jogando agora":""}. Ver jogadores`);
+    const meta=el("span","hud-meta");
+    meta.append(el("span","hud-name",p.name),
+                el("span","hud-money",p.bankrupt?"Falido":money(p.money)));
+    card.append(avatarEl(p),meta);
+    if(voicePresence[p.uid]) card.append(el("span","hud-voice","🎙️"));
+    box.append(card);
+  });
+}
+
+function turnPill(player, title, detail){
+  const pill=el("div","turn-pill");
+  if(player) pill.style.setProperty("--token",player.color);
+  const meta=el("span","hud-meta");
+  meta.append(el("b","",title), el("small","",detail));
+  pill.append(avatarEl(player), meta, el("span","pulse"));
+  return pill;
+}
+function renderAction(){
+  const box=$("actionBar"); box.replaceChildren();
+  if(inLobby()) return;
+  const mine=me();
+  if(game.status==="finished"){
+    const winner=playerByUid(game,game.winnerUid);
+    if(mine) box.append(button("🏆 Nova partida",()=>mutate(s=>resetGame(s,uid)),"cta gold"));
+    else box.append(turnPill(winner, winner?`🏆 ${winner.name} venceu!`:"Partida encerrada","Assistindo à mesa"));
+    return;
+  }
+  const current=currentPlayer(game);
+  if(current?.uid===uid && mine && !mine.bankrupt){
+    if(game.phase==="roll") box.append(button("🎲  Jogar dados",()=>{
+      const d1=1+Math.floor(Math.random()*6), d2=1+Math.floor(Math.random()*6);
+      const luck=(-8+Math.floor(Math.random()*25))*10; // -80 a +160
+      return mutate(s=>applyRoll(s,uid,d1,d2,luck));
+    },"cta"));
+    else if(game.phase==="decision" && game.pendingBuy!==null){
+      const i=game.pendingBuy;
+      const deed=uiButton("📜",()=>{selected=i; openSheet("details");},"cta-ghost cta-deed");
+      deed.setAttribute("aria-label",`Ver o título de posse de ${BOARD[i].name}`);
+      box.append(button("Não comprar",()=>mutate(s=>declinePending(s,uid)),"cta-ghost"),
+                 deed,
+                 button(`Comprar · ${money(BOARD[i].price)}`,()=>mutate(s=>buyPending(s,uid)),"cta gold"));
+    }
+    else if(game.phase==="end") box.append(button("Encerrar vez  →",()=>mutate(s=>endTurn(s,uid)),"cta"));
+    return;
+  }
+  const detail=!current ? "" :
+    game.phase==="decision" && game.pendingBuy!==null ? `Decidindo se compra ${BOARD[game.pendingBuy].name}` :
+    game.phase==="end" ? `Em ${BOARD[current.pos].name} · já jogou os dados` :
+    `Em ${BOARD[current.pos].name} · aguardando a jogada`;
+  box.append(turnPill(current, `Vez de ${current?.name||""}`,
+    (mine?"":"Assistindo · ")+detail));
+}
+
+function renderDock(){
+  const box=$("dock"); box.replaceChildren();
+  if(inLobby()) return;
+  const items=[
+    ["properties","🏠","Ruas"],
+    ["trade","🔁","Troca"],
+    ["voice", inVoice && muted ? "🔇" : "🎙️","Voz"],
+    ["history","📜","Histórico"],
+    ["menu","☰","Menu"]
+  ];
+  items.forEach(([name,icon,label])=>{
+    const b=uiButton("",()=>openSheet(name),"dock-btn"+(name==="voice"&&inVoice?" live":""));
+    b.setAttribute("aria-label",label+(name==="trade"&&game?.trade?", há uma proposta":""));
+    b.append(el("span","dock-icon",icon), el("span","",label));
+    if(name==="trade" && game?.trade) b.append(el("span","badge","1"));
+    box.append(b);
+  });
+}
+function renderTradeToast(){
+  const box=$("tradeToast"); box.replaceChildren();
+  const t=game?.status==="playing" ? game.trade : null;
+  const show=t && t.toUid===uid && openPanel!=="trade";
+  box.classList.toggle("hidden",!show);
+  if(!show) return;
+  const from=playerByUid(game,t.fromUid);
+  box.append(el("span","",`🔁 ${from?.name||"Alguém"} propôs uma troca`),
+             uiButton("Ver",()=>openSheet("trade"),"primary"));
+}
+
+/* sala de espera: lugares à mesa sobre o tabuleiro de verdade */
+function renderLobby(){
+  $("configWarning").classList.toggle("hidden",isConfigured());
+  const seats=$("lobbySeats"); seats.replaceChildren();
+  const actions=$("lobbyActions"); actions.replaceChildren();
+  const canJoin=isConfigured() && uid && !me() && (!game || game.status==="lobby");
+  $("joinCard").classList.toggle("hidden",!canJoin);
+  if(!isConfigured()) return;
+  const row=el("div","seats");
+  for(let i=0;i<4;i++){
+    const p=game?.players[i];
+    const seat=el("div","seat "+(p?"filled":"empty"));
+    if(p) seat.style.setProperty("--token",p.color);
+    seat.append(avatarEl(p||null),
+      el("span","seat-name",p?p.name:"Lugar livre"),
+      el("small","",!p?"aguardando":p.uid===uid?"você":p.uid===game.hostUid?"anfitrião":"pronto"));
+    row.append(seat);
+  }
+  seats.append(row);
+  const links=el("div","lobby-links");
+  if(!uid){
+    actions.append(el("p","lobby-hint","Conectando à mesa…"));
+    return;
+  }
+  if(me() && game?.status==="lobby"){
+    const cta=el("div","lobby-cta");
+    const start=button("Começar partida",()=>mutate(s=>startGame(s,uid)),"cta gold");
+    start.disabled=busy || game.players.length<2;
+    cta.append(start);
+    actions.append(cta);
+    actions.append(el("p","lobby-hint", game.players.length<2
+      ? "Compartilhe este mesmo link — a partida começa com 2 a 4 jogadores."
+      : `${game.players.length} de 4 à mesa. Quem abrir o mesmo link entra direto.`));
+    links.append(uiButton("🎙️ Voz",()=>openSheet("voice"),"link-btn"),
+                 uiButton("☰ Menu",()=>openSheet("menu"),"link-btn"),
+                 button("Sair da sala",()=>mutate(s=>leaveLobby(s,uid)),"link-btn"));
+  } else {
+    actions.append(el("p","lobby-hint", !game
+      ? "Entre com seu nome para criar a sala e convide até 3 amigos pelo mesmo link."
+      : `${game.players.length} de 4 à mesa. Entre com seu nome para jogar.`));
+    links.append(uiButton("☰ Menu e créditos",()=>openSheet("menu"),"link-btn"));
+  }
+  actions.append(links);
+}
+
+/* conteúdo das gavetas */
+function sheetPlayers(box){
   if(!game?.players.length){ box.append(el("p","muted","Ninguém entrou ainda.")); return; }
+  const grid=el("div"); grid.id="players";
   game.players.forEach((p,i)=>{
     const current=game.status==="playing"&&game.current===i;
     const card=el("div","player"+(current?" current":"")+(p.bankrupt?" bankrupt":""));
@@ -1310,56 +1805,12 @@ function renderPlayers(){
     card.append(chips);
     if(current) card.append(el("span","pill turn","🎲 jogando agora"));
     else if(p.uid===game.hostUid) card.append(el("span","pill","anfitrião"));
-    box.append(card);
+    grid.append(card);
   });
+  box.append(grid);
 }
-function renderControls(){
-  const box=$("controlsCard"); box.replaceChildren(el("h2","","Partida"));
-  if(!isConfigured()){ box.append(el("p","muted","Configure o Firebase para liberar a sala multiplayer.")); return; }
-  if(!uid){ box.append(el("p","muted","Conectando anonimamente…")); return; }
-  if(!game){ box.append(el("p","","A sala ainda não existe. Entre com seu nome para criá-la.")); return; }
-  const mine=me(), row=el("div","row");
-  if(game.status==="lobby"){
-    box.append(el("p","state-banner",`Sala de espera: ${game.players.length} de 4 jogadores.`));
-    if(mine){
-      const start=button("Começar partida",()=>mutate(s=>startGame(s,uid)),"primary");
-      start.disabled=busy||game.players.length<2; row.append(start);
-      row.append(button("Sair da sala",()=>mutate(s=>leaveLobby(s,uid))));
-      if(game.players.length<2) box.append(el("p","muted small","Compartilhe este mesmo link e aguarde pelo menos mais uma pessoa."));
-    }
-  } else if(game.status==="finished"){
-    const winner=playerByUid(game,game.winnerUid);
-    box.append(el("p","state-banner",winner?`🏆 ${winner.name} venceu!`:"Partida encerrada."));
-    if(mine) row.append(button("Preparar nova partida",()=>mutate(s=>resetGame(s,uid)),"primary"));
-  } else {
-    const current=currentPlayer(game);
-    box.append(el("p","state-banner",mine ? (current?.uid===uid?"É a sua vez.":`Vez de ${current?.name||""}.`) : "Você está assistindo, pois não entrou antes do início."));
-    if(current?.uid===uid && !mine.bankrupt){
-      if(game.phase==="roll") row.append(button("🎲 Jogar dados",()=>{
-        const d1=1+Math.floor(Math.random()*6), d2=1+Math.floor(Math.random()*6);
-        const luck=(-8+Math.floor(Math.random()*25))*10; // -80 a +160
-        return mutate(s=>applyRoll(s,uid,d1,d2,luck));
-      },"primary"));
-      if(game.phase==="decision" && game.pendingBuy!==null){
-        const i=game.pendingBuy;
-        box.append(el("p","state-banner buy",`🔑 ${BOARD[i].name} está livre por ${money(BOARD[i].price)}. Vai levar o título de posse?`));
-        box.append(deedCard(i));
-        row.append(button("Comprar rua",()=>mutate(s=>buyPending(s,uid)),"primary"));
-        row.append(button("Não comprar",()=>mutate(s=>declinePending(s,uid))));
-      }
-      if(game.phase==="end") row.append(button("Encerrar vez",()=>mutate(s=>endTurn(s,uid)),"primary"));
-    }
-  }
-  if(mine && game.hostUid===uid && game.status==="playing"){
-    row.append(button("Reiniciar sala",async()=>{
-      if(confirm("Reiniciar agora apaga o andamento desta partida. Continuar?")) await mutate(s=>resetGame(s,uid));
-    },"danger"));
-  }
-  box.append(row);
-}
-function renderDetails(){
-  const box=$("detailsCard"), space=BOARD[selected];
-  box.replaceChildren(el("h2","",space.type==="property" ? "Título de posse" : space.name));
+function sheetDetails(box){
+  const space=BOARD[selected];
   if(space.type!=="property"){
     const texts={start:"🏁 Receba R$ 200 ao passar ou parar aqui.",luck:"🍀 Sorte ou revés: valor aleatório entre -R$ 80 e +R$ 160.",
       tax:"🧾 Pague R$ 100 ao banco.",dividends:"💰 Receba R$ 100 de dividendos.",prison:"🔒 Apenas visita, sem custo.",
@@ -1367,14 +1818,18 @@ function renderDetails(){
     box.append(el("p","state-banner",texts[space.type]||"")); return;
   }
   box.append(deedCard(selected));
-  box.append(el("p","muted small","Toque em qualquer casa do tabuleiro para ver a carta dela."));
+  if(game?.phase==="decision" && game.pendingBuy===selected && currentPlayer(game)?.uid===uid){
+    const row=el("div","row"); row.style.justifyContent="center";
+    row.append(button("Não comprar",async()=>{await mutate(s=>declinePending(s,uid)); openPanel=null;},"cta-ghost"),
+               button(`Comprar · ${money(space.price)}`,async()=>{await mutate(s=>buyPending(s,uid)); openPanel=null;},"cta gold"));
+    box.append(row);
+  }
 }
-function renderProperties(){
-  const box=$("propertiesCard"); box.replaceChildren(el("h2","","Suas ruas"));
+function sheetProperties(box){
   const mine=me();
-  if(!mine){ box.append(el("p","muted","Entre na sala para administrar ruas.")); return; }
+  if(!mine){ box.append(el("p","muted","Você está assistindo — as ruas são administradas pelos jogadores da partida.")); return; }
   const indexes=ownedIndexes(game,uid);
-  if(!indexes.length){ box.append(el("p","muted","Você ainda não tem ruas.")); return; }
+  if(!indexes.length){ box.append(el("p","muted","Você ainda não tem ruas. Caia numa rua livre e leve o título de posse.")); return; }
   box.append(el("p","muted small","Construir, vender, hipotecar e resgatar só na sua vez. Construção exige grupo completo, sem hipoteca no grupo, e precisa ser uniforme."));
   indexes.forEach(i=>{
     const p=prop(game,i), card=el("div","property"), row=el("div","row"), main=el("div","property-main");
@@ -1392,22 +1847,23 @@ function renderProperties(){
         ? button("Resgatar hipoteca",()=>mutate(s=>redeemProperty(s,uid,i)))
         : button("Hipotecar",()=>mutate(s=>mortgageProperty(s,uid,i))));
     }
+    row.append(uiButton("Título",()=>{selected=i; openSheet("details");}));
     main.append(row); box.append(card);
   });
 }
 function namesOf(indexes){ return indexes.length ? indexes.map(i=>BOARD[i].name).join(", ") : "nenhuma rua"; }
-function renderTrade(){
-  const box=$("tradeCard"); box.replaceChildren(el("h2","","Troca"));
+function sheetTrade(box){
   const mine=me();
   if(!game || game.status!=="playing" || !mine){ box.append(el("p","muted","As trocas ficam disponíveis durante a partida para os jogadores.")); return; }
   if(game.trade){
     const t=game.trade, from=playerByUid(game,t.fromUid), to=playerByUid(game,t.toUid), row=el("div","row");
-    box.append(el("p","",`${from?.name} oferece ${namesOf(t.offerProps)} + ${money(t.offerMoney)} para ${to?.name}, em troca de ${namesOf(t.requestProps)} + ${money(t.requestMoney)}.`));
+    box.append(el("p","state-banner",`${from?.name} oferece ${namesOf(t.offerProps)} + ${money(t.offerMoney)} para ${to?.name}, em troca de ${namesOf(t.requestProps)} + ${money(t.requestMoney)}.`));
     if(t.toUid===uid){
       row.append(button("Aceitar troca",()=>mutate(s=>acceptTrade(s,uid)),"primary"));
       row.append(button("Recusar",()=>mutate(s=>refuseTrade(s,uid))));
     }
     if(t.fromUid===uid) row.append(button("Cancelar proposta",()=>mutate(s=>cancelTrade(s,uid))));
+    if(!row.children.length) box.append(el("p","muted small","Aguardando a resposta de quem recebeu a proposta."));
     box.append(row); return;
   }
   if(mine.bankrupt){ box.append(el("p","muted","Jogador falido não participa de trocas.")); return; }
@@ -1444,10 +1900,13 @@ function renderTrade(){
     tradeDraft.offerProps.clear(); tradeDraft.requestProps.clear(); tradeDraft.offerMoney=0; tradeDraft.requestMoney=0;
   },"primary"));
 }
-function renderVoice(){
-  const box=$("voiceCard"); box.replaceChildren(el("h2","","Voz ao vivo"));
+function sheetVoice(box){
   const mine=me(), row=el("div","row");
   if(!mine){ box.append(el("p","muted","A voz é para os jogadores da sala.")); return; }
+  const present=(game?.players||[]).filter(p=>voicePresence[p.uid]);
+  box.append(el("p","state-banner", present.length
+    ? `🎙️ Na voz agora: ${present.map(p=>p.name).join(", ")}`
+    : "🎙️ Ninguém na voz ainda. Entre e chame a mesa."));
   box.append(el("p","muted small","Conexão direta entre os celulares, só com STUN gratuito. Algumas redes podem bloquear a voz sem um servidor TURN."));
   if(!inVoice) row.append(button("🎙️ Entrar na voz",joinVoice,"primary"));
   else {
@@ -1457,17 +1916,70 @@ function renderVoice(){
   }
   box.append(row);
 }
-function render(){
-  $("configWarning").classList.toggle("hidden",isConfigured());
-  const canJoin=isConfigured()&&uid&&!me()&&(!game||game.status==="lobby");
-  $("joinCard").classList.toggle("hidden",!canJoin);
-  $("status").textContent=!isConfigured() ? "Código pronto, aguardando a configuração gratuita do Firebase."
-    : !uid ? "Conectando…" : game?.status==="playing" && !me() ? "Conectado como espectador."
-    : "Conectado em tempo real.";
-  renderBoard(); renderControls(); renderPlayers(); renderVoice(); renderDetails(); renderProperties(); renderTrade();
-  const log=$("log"); log.replaceChildren();
+function sheetHistory(box){
+  const log=el("ol","log");
   (game?.log||[]).forEach(message=>log.append(el("li","",message)));
   if(!game?.log?.length) log.append(el("li","muted","Nada aconteceu ainda."));
+  box.append(log);
+}
+function sheetMenu(box){
+  box.append(el("p","menu-status",statusFull()+
+    (game?.status==="playing" && !me() ? " Você entrou depois do início, então assiste a esta partida." : "")));
+  const row=el("div","row");
+  if(me() && game?.hostUid===uid && game.status==="playing")
+    row.append(button("Reiniciar sala",async()=>{
+      if(confirm("Reiniciar agora apaga o andamento desta partida. Continuar?")){
+        await mutate(s=>resetGame(s,uid)); openPanel=null;
+      }
+    },"danger"));
+  if(me() && game?.status==="finished")
+    row.append(button("Preparar nova partida",async()=>{await mutate(s=>resetGame(s,uid)); openPanel=null;},"primary"));
+  if(me() && game?.status==="lobby")
+    row.append(button("Sair da sala",async()=>{await mutate(s=>leaveLobby(s,uid)); openPanel=null;}));
+  if(row.children.length) box.append(row);
+  box.append(el("h3","","Como se joga"));
+  const rules=el("ul","rules-list");
+  ["🎲 Jogue os dados, compre as ruas livres onde cair e cobre aluguel de quem passar.",
+   "🏠 Com o grupo de cor completo, construa casas e hotel na gaveta Ruas — sempre de forma uniforme.",
+   "🔁 Negocie na gaveta Troca; hipoteque ruas para respirar e resgate depois com 10%.",
+   "🏁 R$ 200 ao passar pelo Início, Sorte de -R$ 80 a +R$ 160, Imposto de R$ 100 e prisão por R$ 50.",
+   "🏆 Vence o último jogador de pé. Toque em qualquer casa para ver o título de posse dela."]
+    .forEach(text=>rules.append(el("li","",text)));
+  box.append(rules);
+  const credits=el("p","credits","Fotos reais de licença livre dos lugares do tabuleiro. ");
+  const link=el("a","","Créditos e licenças das fotos"); link.href="CREDITOS.md";
+  credits.append(link); box.append(credits);
+}
+function renderSheet(){
+  const wrap=$("sheetWrap");
+  wrap.classList.toggle("hidden",!openPanel);
+  if(!openPanel) return;
+  const panels={
+    players:["Jogadores",sheetPlayers],
+    details:[BOARD[selected].type==="property" ? "Título de posse" : BOARD[selected].name, sheetDetails],
+    properties:["Suas ruas",sheetProperties],
+    trade:["Troca",sheetTrade],
+    voice:["Voz ao vivo",sheetVoice],
+    history:["Histórico",sheetHistory],
+    menu:["Menu",sheetMenu]
+  };
+  const [title,fill]=panels[openPanel] || panels.menu;
+  $("sheetTitle").textContent=title;
+  const body=$("sheetBody"); body.replaceChildren(); fill(body);
+  if(panelJustOpened){ panelJustOpened=false; body.scrollTop=0; $("sheetClose").focus({preventScroll:true}); }
+}
+function render(){
+  const lobby=inLobby();
+  document.body.dataset.mode=lobby ? "lobby" : "game";
+  $("lobby").classList.toggle("hidden",!lobby);
+  const status=$("status");
+  status.textContent=!isConfigured() ? "sem Firebase" : !uid ? "conectando…"
+    : game?.status==="playing" && !me() ? "espectador" : "ao vivo";
+  status.classList.toggle("off",!isConfigured() || !uid);
+  status.title=statusFull();
+  renderBoard(); renderHud(); renderAction(); renderDock();
+  if(lobby) renderLobby();
+  renderTradeToast(); renderSheet();
 }
 
 // Voz WebRTC em malha. O Firebase guarda apenas presença e sinalização.
