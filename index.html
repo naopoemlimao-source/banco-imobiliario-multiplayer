@@ -789,6 +789,26 @@
     .property .muted{color:#6f5a33}
     .property button{padding:8px 11px;font-size:.82rem;border-radius:10px}
 
+
+    /* ===== CÂMERA DO TABULEIRO =====
+       Uma camada só de câmera entre o palco e a mesa 3D: pinça,
+       arraste e toque duplo mexem nela, sem tocar em regras, HUD,
+       jogada principal ou gavetas. O palco recorta o excesso, então
+       ampliar nunca esconde o botão da vez nem o dock. */
+    #boardStage{overflow:hidden;touch-action:none}
+    #boardCamera{position:relative;transform-origin:50% 50%;will-change:transform}
+    #boardCamera.zoomed{cursor:grab}
+    #boardCamera.grabbing{cursor:grabbing}
+    #boardZoom{position:absolute;z-index:9;right:10px;bottom:8px;width:44px;height:44px;padding:0;
+      display:grid;place-items:center;border-radius:50%;font-size:1.02rem;line-height:1;color:#ffe49a;
+      background:linear-gradient(180deg,rgba(20,58,44,.82),rgba(4,20,14,.9));
+      border:1.5px solid rgba(244,214,124,.62);
+      box-shadow:0 10px 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,240,200,.35);
+      backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    #boardZoom:active{transform:scale(.92)}
+    #boardZoom.zoomed{border-color:#ffd83d;box-shadow:0 10px 22px rgba(0,0,0,.55),0 0 16px rgba(255,200,60,.45),inset 0 1px 0 rgba(255,240,200,.4)}
+    body[data-mode="lobby"] #boardZoom{display:none}
+
     @media (max-width:370px){
       #hudTop h1{font-size:.72rem;letter-spacing:.11em}
       #status{font-size:.58rem}
@@ -824,7 +844,8 @@
   <nav id="hudPlayers" aria-label="Jogadores"></nav>
 
   <section id="boardStage">
-    <div id="boardWrap"><div id="board" aria-label="Tabuleiro"></div></div>
+    <div id="boardCamera"><div id="boardWrap"><div id="board" aria-label="Tabuleiro"></div></div></div>
+    <button id="boardZoom" type="button" aria-label="Ampliar tabuleiro" title="Ampliar tabuleiro">🔍</button>
   </section>
 
   <div id="actionBar"></div>
@@ -1413,6 +1434,7 @@ function activeStageEvent(){
     if(event.kind!=="winner") stageSeen.timers.push(setTimeout(()=>{
       if(stageSeen.signature===event.signature){ stageSeen.dismissed=true; render(); }
     },delay+(event.kind==="turn" ? 3600 : 5600)));
+    queueBoardCinematic(event);
   }
   if(stageSeen.dismissed || !stageSeen.ready) return null;
   event.isNew=!stageSeen.animated;
@@ -1542,7 +1564,7 @@ function renderBoard(){
   BOARD.forEach((space,i)=>{
     const [row,col]=boardPosition(i);
     const cell=el("div","space"+(space.type!=="property"?" special":"")+(selected===i?" selected":"")+(game?.pendingBuy===i?" pending":"")+(game?.status==="playing"&&currentPlayer(game)?.pos===i?" active-space":""));
-    cell.style.gridRow=row; cell.style.gridColumn=col;
+    cell.style.gridRow=row; cell.style.gridColumn=col; cell.dataset.index=i;
     cell.tabIndex=0; cell.setAttribute("role","button"); cell.setAttribute("aria-label",space.name);
     const choose=()=>{selected=i; openSheet("details");};
     cell.addEventListener("click",choose);
@@ -2107,6 +2129,214 @@ async function init(){
 }
 $("joinButton").addEventListener("click",()=>runAction(()=>mutate(s=>joinGame(s,uid,$("nameInput").value))));
 $("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter") $("joinButton").click();});
+
+/* ===== CÂMERA DO TABULEIRO =====
+   Pinça com dois dedos, arraste quando ampliado, toque duplo e um
+   botão discreto. Tudo local a cada celular: nenhum campo novo no
+   Firebase, nenhuma regra mexida e nenhuma dessincronização. Um
+   dedo continua tocando nas casas; só vira arraste com o tabuleiro
+   ampliado e depois de um limiar. As gavetas vivem fora do palco,
+   então a rolagem delas não é tocada. */
+const boardStageEl=$("boardStage"), boardCameraEl=$("boardCamera"), boardZoomButton=$("boardZoom");
+const CAMERA_MIN=1, CAMERA_MAX=2.8;
+const boardCamera={scale:1,x:0,y:0,pointers:new Map(),pinch:null,pan:null,lastTap:null,
+  suppressClickUntil:0,pendingClick:0,bypassClick:false,lastTouchAt:0,
+  animation:0,timers:[],seenEvent:false,zoomButtonAt:0};
+function cameraReduced(){ return matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function cameraEnabled(){ return document.body.dataset.mode!=="lobby" && !openPanel; }
+function clampCamera(target){
+  const scale=Math.min(CAMERA_MAX,Math.max(CAMERA_MIN,target.scale));
+  if(scale<=1.001) return {scale:1,x:0,y:0};
+  const stage=boardStageEl.getBoundingClientRect();
+  // Limites com uma folga pequena: dá para encostar em qualquer casa,
+  // mas nunca jogar a mesa para fora da tela.
+  const limitX=Math.max(0,(boardCameraEl.offsetWidth*scale-stage.width)/2)+18;
+  const limitY=Math.max(0,(boardCameraEl.offsetHeight*scale-stage.height)/2)+18;
+  return {scale,
+    x:Math.min(limitX,Math.max(-limitX,target.x)),
+    y:Math.min(limitY,Math.max(-limitY,target.y))};
+}
+function applyCamera(){
+  boardCameraEl.style.transform=`translate(${boardCamera.x.toFixed(2)}px,${boardCamera.y.toFixed(2)}px) scale(${boardCamera.scale.toFixed(4)})`;
+  const zoomed=boardCamera.scale>1.05;
+  boardCameraEl.classList.toggle("zoomed",zoomed);
+  boardZoomButton.classList.toggle("zoomed",zoomed);
+  boardZoomButton.textContent=zoomed ? "⌂" : "🔍";
+  const label=zoomed ? "Recentralizar tabuleiro" : "Ampliar tabuleiro";
+  boardZoomButton.setAttribute("aria-label",label); boardZoomButton.title=label;
+}
+function setCamera(target){ Object.assign(boardCamera,clampCamera(target)); applyCamera(); }
+function cancelCameraMotion(){
+  if(boardCamera.animation) cancelAnimationFrame(boardCamera.animation);
+  boardCamera.animation=0;
+  boardCamera.timers.forEach(clearTimeout); boardCamera.timers=[];
+}
+function animateCamera(target,duration=480,done=null){
+  cancelCameraMotion();
+  const end=clampCamera(target);
+  if(cameraReduced() || duration<=0){ Object.assign(boardCamera,end); applyCamera(); done?.(); return; }
+  const start={scale:boardCamera.scale,x:boardCamera.x,y:boardCamera.y};
+  const began=performance.now();
+  const frame=now=>{
+    const t=Math.min(1,(now-began)/duration);
+    const e=1-Math.pow(1-t,3);
+    boardCamera.scale=start.scale+(end.scale-start.scale)*e;
+    boardCamera.x=start.x+(end.x-start.x)*e;
+    boardCamera.y=start.y+(end.y-start.y)*e;
+    applyCamera();
+    if(t<1) boardCamera.animation=requestAnimationFrame(frame);
+    else { boardCamera.animation=0; done?.(); }
+  };
+  boardCamera.animation=requestAnimationFrame(frame);
+}
+function resetCamera(duration=480){ animateCamera({scale:1,x:0,y:0},duration); }
+function stageCenter(){
+  const r=boardStageEl.getBoundingClientRect();
+  return {x:r.left+r.width/2,y:r.top+r.height/2};
+}
+function boardPointAt(point){
+  // Ponto da tela -> ponto da mesa sem escala, a partir do centro.
+  const c=stageCenter();
+  return {x:((point.x-c.x)-boardCamera.x)/boardCamera.scale,
+          y:((point.y-c.y)-boardCamera.y)/boardCamera.scale};
+}
+function zoomTargetAt(point,scale){
+  const c=stageCenter(), u=boardPointAt(point);
+  return clampCamera({scale,x:(point.x-c.x)-scale*u.x,y:(point.y-c.y)-scale*u.y});
+}
+function focusCellTarget(index,scale){
+  const cell=boardCameraEl.querySelector(`.space[data-index="${index}"]`);
+  if(!cell) return null;
+  const r=cell.getBoundingClientRect();
+  const u=boardPointAt({x:r.left+r.width/2,y:r.top+r.height/2});
+  return clampCamera({scale,x:-scale*u.x,y:-scale*u.y});
+}
+function queueBoardCinematic(event){
+  const first=!boardCamera.seenEvent;
+  boardCamera.seenEvent=true;
+  // Só a queda numa casa ganha câmera; vez, vitória, compra e
+  // construção já têm a cena central imediata. Se a pessoa ampliou
+  // na mão, abriu uma gaveta ou prefere menos movimento, não rouba.
+  if(first || cameraReduced() || event.persistent || event.immediate ||
+     !Number.isInteger(event.index) || !cameraEnabled() ||
+     boardCamera.scale>1.02 || boardCamera.pointers.size) return;
+  cancelCameraMotion();
+  boardCamera.timers.push(setTimeout(()=>{
+    if(!cameraEnabled() || boardCamera.scale>1.02 || boardCamera.pointers.size) return;
+    const target=focusCellTarget(event.index,1.58);
+    if(!target) return;
+    animateCamera(target,560,()=>{
+      boardCamera.timers.push(setTimeout(()=>resetCamera(620),460));
+    });
+  },140));
+}
+function cancelPendingBoardClick(){
+  if(boardCamera.pendingClick) clearTimeout(boardCamera.pendingClick);
+  boardCamera.pendingClick=0;
+}
+boardStageEl.addEventListener("pointerdown",e=>{
+  if(!cameraEnabled() || e.target.closest("#boardZoom")) return;
+  if(e.pointerType==="touch" || e.pointerType==="pen") boardCamera.lastTouchAt=Date.now();
+  cancelCameraMotion(); // qualquer toque interrompe a câmera cinematográfica
+  boardCamera.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,
+    time:performance.now(),type:e.pointerType});
+  if(boardCamera.pointers.size===2){
+    cancelPendingBoardClick(); boardCamera.pan=null; boardCamera.lastTap=null;
+    const [a,b]=[...boardCamera.pointers.values()];
+    const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    boardCamera.pinch={distance:Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)),
+      scale:boardCamera.scale,point:boardPointAt(mid)};
+    boardCamera.suppressClickUntil=Date.now()+600;
+    boardCameraEl.classList.add("grabbing");
+  } else if(boardCamera.pointers.size===1){
+    boardCamera.pan={id:e.pointerId,startX:e.clientX,startY:e.clientY,
+      cameraX:boardCamera.x,cameraY:boardCamera.y,active:false};
+  }
+});
+window.addEventListener("pointermove",e=>{
+  const pointer=boardCamera.pointers.get(e.pointerId);
+  if(!pointer) return;
+  pointer.x=e.clientX; pointer.y=e.clientY;
+  if(boardCamera.pinch && boardCamera.pointers.size>=2){
+    e.preventDefault();
+    const [a,b]=[...boardCamera.pointers.values()];
+    const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2}, c=stageCenter();
+    const scale=Math.min(CAMERA_MAX,Math.max(CAMERA_MIN,
+      boardCamera.pinch.scale*Math.hypot(b.x-a.x,b.y-a.y)/boardCamera.pinch.distance));
+    setCamera({scale,x:(mid.x-c.x)-scale*boardCamera.pinch.point.x,
+                      y:(mid.y-c.y)-scale*boardCamera.pinch.point.y});
+    boardCamera.suppressClickUntil=Date.now()+600;
+    return;
+  }
+  const pan=boardCamera.pan;
+  if(!pan || pan.id!==e.pointerId || boardCamera.scale<=1.02) return;
+  const dx=e.clientX-pan.startX, dy=e.clientY-pan.startY;
+  if(!pan.active && Math.hypot(dx,dy)<8) return; // limiar: toque continua toque
+  if(!pan.active){ pan.active=true; cancelPendingBoardClick(); boardCameraEl.classList.add("grabbing"); }
+  e.preventDefault();
+  setCamera({scale:boardCamera.scale,x:pan.cameraX+dx,y:pan.cameraY+dy});
+  boardCamera.suppressClickUntil=Date.now()+600;
+},{passive:false});
+function endBoardPointer(e,cancelled=false){
+  const pointer=boardCamera.pointers.get(e.pointerId);
+  if(!pointer) return;
+  boardCamera.pointers.delete(e.pointerId);
+  boardCameraEl.classList.remove("grabbing");
+  if(boardCamera.pinch){
+    if(boardCamera.pointers.size<2){
+      boardCamera.pinch=null; boardCamera.pan=null; boardCamera.lastTap=null;
+      boardCamera.suppressClickUntil=Date.now()+500;
+      if(boardCamera.scale<=1.04) resetCamera(360); // volta suave ao centro
+    }
+    return;
+  }
+  const wasPan=boardCamera.pan?.active;
+  boardCamera.pan=null;
+  if(cancelled || wasPan){ boardCamera.suppressClickUntil=Date.now()+500; return; }
+  const moved=Math.hypot(e.clientX-pointer.startX,e.clientY-pointer.startY);
+  if(performance.now()-pointer.time>400 || moved>12){ boardCamera.lastTap=null; return; }
+  const now=performance.now(), last=boardCamera.lastTap;
+  if(last && now-last.time<330 && Math.hypot(e.clientX-last.x,e.clientY-last.y)<38){
+    boardCamera.lastTap=null; cancelPendingBoardClick();
+    boardCamera.suppressClickUntil=Date.now()+600;
+    if(boardCamera.scale>1.05) resetCamera(460);
+    else animateCamera(zoomTargetAt({x:e.clientX,y:e.clientY},2.05),460);
+  } else {
+    boardCamera.lastTap={time:now,x:e.clientX,y:e.clientY};
+  }
+}
+window.addEventListener("pointerup",e=>endBoardPointer(e));
+window.addEventListener("pointercancel",e=>endBoardPointer(e,true));
+// Um toque numa casa espera só o bastante para saber se vem o segundo
+// toque do zoom; mouse, teclado e botões continuam imediatos.
+boardStageEl.addEventListener("click",e=>{
+  if(boardCamera.bypassClick || e.target.closest("#boardZoom")) return;
+  if(Date.now()<boardCamera.suppressClickUntil){ e.preventDefault(); e.stopPropagation(); return; }
+  const cell=e.target.closest(".space");
+  if(!cell || Date.now()-boardCamera.lastTouchAt>800) return;
+  e.preventDefault(); e.stopPropagation(); cancelPendingBoardClick();
+  boardCamera.pendingClick=setTimeout(()=>{
+    boardCamera.pendingClick=0; boardCamera.bypassClick=true;
+    cell.click(); boardCamera.bypassClick=false;
+  },350);
+},true);
+function toggleBoardZoom(){
+  cancelCameraMotion();
+  if(boardCamera.scale>1.05) resetCamera(460);
+  else animateCamera({scale:1.85,x:0,y:0},500);
+}
+// Logo depois de arrastar, o navegador pode engolir o click do toque;
+// o botão responde no pointerup e ignora o click duplicado.
+boardZoomButton.addEventListener("pointerup",e=>{
+  if(e.pointerType!=="touch" && e.pointerType!=="pen") return;
+  e.preventDefault(); boardCamera.zoomButtonAt=Date.now(); toggleBoardZoom();
+});
+boardZoomButton.addEventListener("click",()=>{
+  if(Date.now()-boardCamera.zoomButtonAt<700) return;
+  toggleBoardZoom();
+});
+window.addEventListener("resize",()=>setCamera(boardCamera));
+applyCamera();
 
 // Paralaxe sutil só com mouse/trackpad: a mesa inclina poucos graus
 // atrás do ponteiro. No toque e com prefers-reduced-motion, fica parada.
